@@ -1,0 +1,9 @@
+{
+  "source": "ai/data/splits/split_ids.json",
+  "origin": "synthetic",
+  "origin_counts": {
+    "synthetic": 284
+  },
+  "generated_at": "2026-12-20T11:59:01.659533+00:00",
+  "warning": "Kết quả chỉ để kiểm tra pipeline, không dùng làm kết quả báo cáo/đánh giá."
+}

@@ -1,0 +1,9 @@
+# Phụ thuộc cho mô hình thật (không cần khi AI_MOCK=1)
+scikit-learn>=1.5,<2
+joblib>=1.4,<2
+numpy>=1.26,<3
+pandas>=2.2,<4
+torch>=2.4,<3
+transformers>=4.45,<6
+sentence-transformers>=3.2,<6
+py_vncorenlp>=0.1,<1

@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+.env
+*.pyc
+# Dữ liệu có điều khoản hạn chế: không commit
+data/raw/
+ai/data/raw/
+ai/data/derived_restricted/
+# Mô hình và checkpoint
+ai/models/
+*.ckpt
+*.pt

@@ -1,0 +1,31 @@
+id,place_id,text,label,source,license,annotator,origin,created_at
+13,3,Mình rất thích những con phố nhỏ với nhà cổ và hàng quán đa dạng. Phố cổ Hà Nội là điểm đáng ghé khi đến Hà Nội.,positive,seed-demo:review:13,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+14,3,"Phố cổ Hà Nội có những con phố nhỏ với nhà cổ và hàng quán đa dạng, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:14,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+15,3,Đến Phố cổ Hà Nội thấy những con phố nhỏ với nhà cổ và hàng quán đa dạng. Nhân viên và người dân xung quanh thân thiện.,positive,seed-demo:review:15,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+16,3,Trải nghiệm tại Phố cổ Hà Nội rất đáng tiền nhờ những con phố nhỏ với nhà cổ và hàng quán đa dạng. Sẽ quay lại cùng bạn bè.,positive,seed-demo:review:16,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+17,3,"Phố cổ Hà Nội có những con phố nhỏ với nhà cổ và hàng quán đa dạng, nhưng giao thông khá lộn xộn. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:17,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+18,3,Mình hơi thất vọng vì giao thông khá lộn xộn. Phố cổ Hà Nội chưa xứng với kỳ vọng.,negative,seed-demo:review:18,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+31,6,Mình rất thích không gian trang nghiêm và quảng trường rộng. Lăng Chủ tịch Hồ Chí Minh là điểm đáng ghé khi đến Hà Nội.,positive,seed-demo:review:31,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+32,6,"Lăng Chủ tịch Hồ Chí Minh có không gian trang nghiêm và quảng trường rộng, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:32,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+33,6,Đến Lăng Chủ tịch Hồ Chí Minh thấy không gian trang nghiêm và quảng trường rộng. Nhân viên và người dân xung quanh thân thiện.,positive,seed-demo:review:33,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+34,6,Trải nghiệm tại Lăng Chủ tịch Hồ Chí Minh rất đáng tiền nhờ không gian trang nghiêm và quảng trường rộng. Sẽ quay lại cùng bạn bè.,positive,seed-demo:review:34,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+35,6,"Lăng Chủ tịch Hồ Chí Minh có không gian trang nghiêm và quảng trường rộng, nhưng cần xếp hàng và tuân thủ quy định trang phục. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:35,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+36,6,Mình hơi thất vọng vì cần xếp hàng và tuân thủ quy định trang phục. Lăng Chủ tịch Hồ Chí Minh chưa xứng với kỳ vọng.,negative,seed-demo:review:36,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+163,28,Mình rất thích view hồ rộng và hoàng hôn đẹp. Cà phê ven Hồ Tây là điểm đáng ghé khi đến Hà Nội.,positive,seed-demo:review:163,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+164,28,"Cà phê ven Hồ Tây có view hồ rộng và hoàng hôn đẹp, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:164,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+165,28,Đến Cà phê ven Hồ Tây thấy view hồ rộng và hoàng hôn đẹp. Nhân viên và người dân xung quanh thân thiện.,positive,seed-demo:review:165,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+166,28,Trải nghiệm tại Cà phê ven Hồ Tây rất đáng tiền nhờ view hồ rộng và hoàng hôn đẹp. Sẽ quay lại cùng bạn bè.,positive,seed-demo:review:166,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+167,28,"Cà phê ven Hồ Tây có view hồ rộng và hoàng hôn đẹp, nhưng giá đồ uống cao hơn mặt bằng chung. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:167,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+168,28,Mình hơi thất vọng vì giá đồ uống cao hơn mặt bằng chung. Cà phê ven Hồ Tây chưa xứng với kỳ vọng.,negative,seed-demo:review:168,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+193,33,Mình rất thích cầu sắt cổ và khung cảnh sông Hồng. Cầu Long Biên là điểm đáng ghé khi đến Hà Nội.,positive,seed-demo:review:193,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+194,33,"Cầu Long Biên có cầu sắt cổ và khung cảnh sông Hồng, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:194,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+195,33,Đến Cầu Long Biên thấy cầu sắt cổ và khung cảnh sông Hồng. Nhân viên và người dân xung quanh thân thiện.,positive,seed-demo:review:195,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+196,33,Trải nghiệm tại Cầu Long Biên rất đáng tiền nhờ cầu sắt cổ và khung cảnh sông Hồng. Sẽ quay lại cùng bạn bè.,positive,seed-demo:review:196,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+197,33,"Cầu Long Biên có cầu sắt cổ và khung cảnh sông Hồng, nhưng lối đi bộ chưa thuận tiện. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:197,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+198,33,Mình hơi thất vọng vì lối đi bộ chưa thuận tiện. Cầu Long Biên chưa xứng với kỳ vọng.,negative,seed-demo:review:198,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+205,35,Mình rất thích đường hầm cá và khu vui chơi trong nhà. Thủy cung Times City là điểm đáng ghé khi đến Hà Nội.,positive,seed-demo:review:205,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+206,35,"Thủy cung Times City có đường hầm cá và khu vui chơi trong nhà, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:206,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+207,35,Đến Thủy cung Times City thấy đường hầm cá và khu vui chơi trong nhà. Nhân viên và người dân xung quanh thân thiện.,positive,seed-demo:review:207,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+208,35,Trải nghiệm tại Thủy cung Times City rất đáng tiền nhờ đường hầm cá và khu vui chơi trong nhà. Sẽ quay lại cùng bạn bè.,positive,seed-demo:review:208,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+209,35,"Thủy cung Times City có đường hầm cá và khu vui chơi trong nhà, nhưng giá vé khá cao vào cuối tuần. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:209,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+210,35,Mình hơi thất vọng vì giá vé khá cao vào cuối tuần. Thủy cung Times City chưa xứng với kỳ vọng.,negative,seed-demo:review:210,CC0-1.0,synthetic-demo,synthetic,2026-12-20

@@ -1,0 +1,43 @@
+id,place_id,text,label,source,license,annotator,origin,created_at
+7,2,Mình rất thích kiến trúc cổ nằm trên đảo giữa hồ. Đền Ngọc Sơn là điểm đáng ghé khi đến Hà Nội.,positive,seed-demo:review:7,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+8,2,"Đền Ngọc Sơn có kiến trúc cổ nằm trên đảo giữa hồ, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:8,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+9,2,Đến Đền Ngọc Sơn thấy kiến trúc cổ nằm trên đảo giữa hồ. Nhân viên và người dân xung quanh thân thiện.,positive,seed-demo:review:9,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+10,2,Trải nghiệm tại Đền Ngọc Sơn rất đáng tiền nhờ kiến trúc cổ nằm trên đảo giữa hồ. Sẽ quay lại cùng bạn bè.,positive,seed-demo:review:10,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+11,2,"Đền Ngọc Sơn có kiến trúc cổ nằm trên đảo giữa hồ, nhưng lối vào khá hẹp khi đông khách. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:11,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+12,2,Mình hơi thất vọng vì lối vào khá hẹp khi đông khách. Đền Ngọc Sơn chưa xứng với kỳ vọng.,negative,seed-demo:review:12,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+37,7,Mình rất thích kiến trúc ngôi chùa nhỏ đặt trên cột đá. Chùa Một Cột là điểm đáng ghé khi đến Hà Nội.,positive,seed-demo:review:37,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+38,7,"Chùa Một Cột có kiến trúc ngôi chùa nhỏ đặt trên cột đá, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:38,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+39,7,Đến Chùa Một Cột thấy kiến trúc ngôi chùa nhỏ đặt trên cột đá. Nhân viên và người dân xung quanh thân thiện.,positive,seed-demo:review:39,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+40,7,Trải nghiệm tại Chùa Một Cột rất đáng tiền nhờ kiến trúc ngôi chùa nhỏ đặt trên cột đá. Sẽ quay lại cùng bạn bè.,positive,seed-demo:review:40,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+41,7,"Chùa Một Cột có kiến trúc ngôi chùa nhỏ đặt trên cột đá, nhưng diện tích tham quan khá nhỏ. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:41,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+42,7,Mình hơi thất vọng vì diện tích tham quan khá nhỏ. Chùa Một Cột chưa xứng với kỳ vọng.,negative,seed-demo:review:42,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+43,8,Mình rất thích hiện vật lịch sử và không gian giam giữ được phục dựng. Nhà tù Hỏa Lò là điểm đáng ghé khi đến Hà Nội.,positive,seed-demo:review:43,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+44,8,"Nhà tù Hỏa Lò có hiện vật lịch sử và không gian giam giữ được phục dựng, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:44,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+45,8,Đến Nhà tù Hỏa Lò thấy hiện vật lịch sử và không gian giam giữ được phục dựng. Nhân viên và người dân xung quanh thân thiện.,positive,seed-demo:review:45,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+46,8,Trải nghiệm tại Nhà tù Hỏa Lò rất đáng tiền nhờ hiện vật lịch sử và không gian giam giữ được phục dựng. Sẽ quay lại cùng bạn bè.,positive,seed-demo:review:46,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+47,8,"Nhà tù Hỏa Lò có hiện vật lịch sử và không gian giam giữ được phục dựng, nhưng nội dung khá nặng nề với trẻ nhỏ. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:47,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+48,8,Mình hơi thất vọng vì nội dung khá nặng nề với trẻ nhỏ. Nhà tù Hỏa Lò chưa xứng với kỳ vọng.,negative,seed-demo:review:48,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+49,9,"Mình rất thích nhà sàn, nhà rông và khu trưng bày ngoài trời. Bảo tàng Dân tộc học Việt Nam là điểm đáng ghé khi đến Hà Nội.",positive,seed-demo:review:49,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+50,9,"Bảo tàng Dân tộc học Việt Nam có nhà sàn, nhà rông và khu trưng bày ngoài trời, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:50,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+51,9,"Đến Bảo tàng Dân tộc học Việt Nam thấy nhà sàn, nhà rông và khu trưng bày ngoài trời. Nhân viên và người dân xung quanh thân thiện.",positive,seed-demo:review:51,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+52,9,"Trải nghiệm tại Bảo tàng Dân tộc học Việt Nam rất đáng tiền nhờ nhà sàn, nhà rông và khu trưng bày ngoài trời. Sẽ quay lại cùng bạn bè.",positive,seed-demo:review:52,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+53,9,"Bảo tàng Dân tộc học Việt Nam có nhà sàn, nhà rông và khu trưng bày ngoài trời, nhưng đường đi trong vườn hơi xa. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:53,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+54,9,Mình hơi thất vọng vì đường đi trong vườn hơi xa. Bảo tàng Dân tộc học Việt Nam chưa xứng với kỳ vọng.,negative,seed-demo:review:54,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+85,15,"Mình rất thích cảnh núi đá, suối và các đền chùa trên hành trình. Chùa Hương là điểm đáng ghé khi đến Hà Nội.",positive,seed-demo:review:85,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+86,15,"Chùa Hương có cảnh núi đá, suối và các đền chùa trên hành trình, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:86,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+87,15,"Đến Chùa Hương thấy cảnh núi đá, suối và các đền chùa trên hành trình. Nhân viên và người dân xung quanh thân thiện.",positive,seed-demo:review:87,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+88,15,"Trải nghiệm tại Chùa Hương rất đáng tiền nhờ cảnh núi đá, suối và các đền chùa trên hành trình. Sẽ quay lại cùng bạn bè.",positive,seed-demo:review:88,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+89,15,"Chùa Hương có cảnh núi đá, suối và các đền chùa trên hành trình, nhưng đi bộ và đi thuyền khá lâu. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:89,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+90,15,Mình hơi thất vọng vì đi bộ và đi thuyền khá lâu. Chùa Hương chưa xứng với kỳ vọng.,negative,seed-demo:review:90,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+91,16,"Mình rất thích mặt hồ rộng, hoàng hôn đẹp và nhiều quán ven hồ. Hồ Tây là điểm đáng ghé khi đến Hà Nội.",positive,seed-demo:review:91,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+92,16,"Hồ Tây có mặt hồ rộng, hoàng hôn đẹp và nhiều quán ven hồ, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:92,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+93,16,"Đến Hồ Tây thấy mặt hồ rộng, hoàng hôn đẹp và nhiều quán ven hồ. Nhân viên và người dân xung quanh thân thiện.",positive,seed-demo:review:93,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+94,16,"Trải nghiệm tại Hồ Tây rất đáng tiền nhờ mặt hồ rộng, hoàng hôn đẹp và nhiều quán ven hồ. Sẽ quay lại cùng bạn bè.",positive,seed-demo:review:94,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+95,16,"Hồ Tây có mặt hồ rộng, hoàng hôn đẹp và nhiều quán ven hồ, nhưng giờ cao điểm ven hồ hay tắc đường. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:95,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+96,16,Mình hơi thất vọng vì giờ cao điểm ven hồ hay tắc đường. Hồ Tây chưa xứng với kỳ vọng.,negative,seed-demo:review:96,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+103,18,Mình rất thích nhiều cây cổ thụ và không gian yên tĩnh. Công viên Bách Thảo là điểm đáng ghé khi đến Hà Nội.,positive,seed-demo:review:103,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+104,18,"Công viên Bách Thảo có nhiều cây cổ thụ và không gian yên tĩnh, không gian dễ chịu và phù hợp để thư giãn.",positive,seed-demo:review:104,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+105,18,Đến Công viên Bách Thảo thấy nhiều cây cổ thụ và không gian yên tĩnh. Nhân viên và người dân xung quanh thân thiện.,positive,seed-demo:review:105,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+106,18,Trải nghiệm tại Công viên Bách Thảo rất đáng tiền nhờ nhiều cây cổ thụ và không gian yên tĩnh. Sẽ quay lại cùng bạn bè.,positive,seed-demo:review:106,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+107,18,"Công viên Bách Thảo có nhiều cây cổ thụ và không gian yên tĩnh, nhưng ít quán ăn trong công viên. Nhìn chung vẫn ổn để ghé một lần.",neutral,seed-demo:review:107,CC0-1.0,synthetic-demo,synthetic,2026-12-20
+108,18,Mình hơi thất vọng vì ít quán ăn trong công viên. Công viên Bách Thảo chưa xứng với kỳ vọng.,negative,seed-demo:review:108,CC0-1.0,synthetic-demo,synthetic,2026-12-20

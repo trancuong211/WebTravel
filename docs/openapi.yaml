@@ -1,0 +1,863 @@
+openapi: 3.0.3
+info:
+  title: API du lịch Hà Nội
+  version: 0.1.0
+  description: 'Quy ước và cấu trúc phản hồi: docs/api-conventions.md. Quyết định
+    thiết kế: docs/decisions.md. Lỗi trả về {"error": "..."}.'
+paths:
+  /api/auth/register:
+    post:
+      summary: Đăng ký
+      x-roles:
+      - public
+      responses:
+        '201':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              - full_name
+              - role
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                  minLength: 8
+                full_name:
+                  type: string
+                role:
+                  type: string
+                  enum:
+                  - tourist
+                  - owner
+  /api/auth/login:
+    post:
+      summary: Đăng nhập
+      x-roles:
+      - public
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+  /api/auth/logout:
+    post:
+      summary: Đăng xuất
+      x-roles:
+      - tourist
+      - owner
+      - admin
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+  /api/auth/me:
+    get:
+      summary: Người dùng hiện tại
+      x-roles:
+      - tourist
+      - owner
+      - admin
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+  /api/tags:
+    get:
+      summary: Danh sách thẻ
+      x-roles:
+      - public
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+  /api/places:
+    get:
+      summary: Lọc địa điểm đã duyệt
+      x-roles:
+      - public
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tag
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Nhiều slug cách nhau bằng dấu phẩy, khớp bất kỳ thẻ nào
+      - name: lat
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: lng
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: radius_km
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+        description: Mặc định 20, tối đa 50
+    post:
+      summary: Tạo địa điểm (nháp)
+      x-roles:
+      - owner
+      responses:
+        '201':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - description
+              - address
+              - latitude
+              - longitude
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                address:
+                  type: string
+                latitude:
+                  type: number
+                longitude:
+                  type: number
+                tag_ids:
+                  type: array
+                  items:
+                    type: integer
+                image_urls:
+                  type: array
+                  items:
+                    type: string
+  /api/places/{id}:
+    get:
+      summary: Chi tiết địa điểm đã duyệt
+      x-roles:
+      - public
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    put:
+      summary: Sửa địa điểm của mình
+      x-roles:
+      - owner
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - description
+              - address
+              - latitude
+              - longitude
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                address:
+                  type: string
+                latitude:
+                  type: number
+                longitude:
+                  type: number
+                tag_ids:
+                  type: array
+                  items:
+                    type: integer
+                image_urls:
+                  type: array
+                  items:
+                    type: string
+  /api/places/{id}/submit:
+    post:
+      summary: Gửi duyệt
+      x-roles:
+      - owner
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/places/{id}/similar:
+    get:
+      summary: Địa điểm tương tự
+      x-roles:
+      - public
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      - name: lat
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: lng
+        in: query
+        required: false
+        schema:
+          type: number
+      description: 'Mỗi phần tử kết quả kèm `explain` {similarity, tag_overlap, shared_tags,
+        sentiment, distance_km, score}. Không gọi AI. Thiếu embedding thì trả địa
+        điểm cùng thẻ, fallback: true.'
+  /api/places/suggest-tags:
+    post:
+      summary: Gợi ý thẻ
+      x-roles:
+      - owner
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - description
+              - place_id
+              properties:
+                description:
+                  type: string
+                place_id:
+                  type: integer
+      description: Gợi ý thẻ cho địa điểm nháp của owner, ghi vào tag_suggestions
+        (ghi đè lần trước, accepted = NULL).
+  /api/search:
+    get:
+      summary: Tìm bằng câu tự nhiên
+      x-roles:
+      - public
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+      parameters:
+      - name: q
+        in: query
+        required: true
+        schema:
+          type: string
+        description: Bắt buộc, rỗng trả 400
+      - name: lat
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: lng
+        in: query
+        required: false
+        schema:
+          type: number
+      description: 'Mỗi phần tử kết quả kèm `explain` {similarity, tag_overlap, shared_tags,
+        sentiment, distance_km, score}. Khi AI lỗi, trả kết quả theo từ khóa và `fallback:
+        true`.'
+  /api/places/{id}/reviews:
+    get:
+      summary: Danh sách đánh giá
+      x-roles:
+      - public
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+    post:
+      summary: Gửi đánh giá
+      x-roles:
+      - tourist
+      responses:
+        '201':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - rating
+              - content
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                content:
+                  type: string
+  /api/places/{id}/bookings:
+    post:
+      summary: Gửi yêu cầu đặt chỗ
+      x-roles:
+      - tourist
+      responses:
+        '201':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - visit_date
+              - guests
+              properties:
+                visit_date:
+                  type: string
+                  format: date
+                guests:
+                  type: integer
+                  minimum: 1
+                  maximum: 50
+                note:
+                  type: string
+  /api/bookings/mine:
+    get:
+      summary: Yêu cầu của tôi
+      x-roles:
+      - tourist
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+  /api/bookings/{id}/cancel:
+    post:
+      summary: Hủy yêu cầu
+      x-roles:
+      - tourist
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/owner/places:
+    get:
+      summary: Địa điểm của tôi
+      x-roles:
+      - owner
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+  /api/owner/bookings:
+    get:
+      summary: Yêu cầu đến địa điểm của tôi
+      x-roles:
+      - owner
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+  /api/owner/bookings/{id}:
+    patch:
+      summary: Xác nhận hoặc từ chối
+      x-roles:
+      - owner
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - confirmed
+                  - rejected
+      description: Chỉ áp dụng cho yêu cầu pending.
+  /api/admin/places:
+    get:
+      summary: Địa điểm chờ duyệt
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+        description: Mặc định pending
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+  /api/admin/places/{id}:
+    patch:
+      summary: Duyệt hoặc từ chối
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - approved
+                  - rejected
+                reason:
+                  type: string
+    get:
+      summary: Chi tiết địa điểm, mọi trạng thái
+      x-roles:
+      - admin
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Thành công
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+        '404':
+          description: Không tìm thấy
+  /api/admin/users:
+    get:
+      summary: Danh sách tài khoản
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+  /api/admin/users/{id}:
+    patch:
+      summary: Khóa hoặc mở
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - is_active
+              properties:
+                is_active:
+                  type: boolean
+  /api/admin/tags:
+    post:
+      summary: Thêm thẻ
+      x-roles:
+      - admin
+      responses:
+        '201':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - slug
+              - name
+              properties:
+                slug:
+                  type: string
+                name:
+                  type: string
+  /api/admin/tags/{id}:
+    delete:
+      summary: Xóa thẻ
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+  /api/admin/reviews/{id}:
+    patch:
+      summary: Ẩn hoặc hiện đánh giá
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - is_hidden
+              properties:
+                is_hidden:
+                  type: boolean
+  /api/admin/stats:
+    get:
+      summary: Thống kê số lượng
+      x-roles:
+      - admin
+      responses:
+        '200':
+          description: Thành công
+        '400':
+          description: Dữ liệu sai
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+      security:
+      - cookie: []
+  /api/owner/places/{id}:
+    get:
+      summary: Chi tiết địa điểm của mình, mọi trạng thái
+      x-roles:
+      - owner
+      security:
+      - cookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Thành công
+        '401':
+          description: Chưa đăng nhập
+        '403':
+          description: Không có quyền
+        '404':
+          description: Không tìm thấy
+components:
+  securitySchemes:
+    cookie:
+      type: apiKey
+      in: cookie
+      name: token

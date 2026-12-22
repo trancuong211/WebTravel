@@ -1,0 +1,37 @@
+{
+  "source_rows": {
+    "places": 44,
+    "reviews": 240
+  },
+  "kept_rows": {
+    "places": 44,
+    "reviews": 240
+  },
+  "origin": "synthetic",
+  "origin_counts": {
+    "synthetic": 284
+  },
+  "generated_at": "2026-12-20T11:59:01.659533+00:00",
+  "splits": {
+    "train": {
+      "places": 30,
+      "reviews": 168
+    },
+    "val": {
+      "places": 6,
+      "reviews": 30
+    },
+    "test": {
+      "places": 8,
+      "reviews": 42
+    }
+  },
+  "review_labels": {
+    "positive": 160,
+    "neutral": 40,
+    "negative": 40
+  },
+  "issues": [],
+  "seed": 42,
+  "warning": "Kết quả chỉ để kiểm tra pipeline, không dùng làm kết quả báo cáo/đánh giá."
+}

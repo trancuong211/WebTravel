@@ -1,0 +1,15 @@
+{
+  "generated_at": "2026-12-19T14:14:23.760Z",
+  "source": "PostgreSQL tag_suggestions JOIN tags (live database at run time)",
+  "definition": "acceptance_rate = accepted / decided; decided = accepted + rejected (accepted IS NOT NULL). pending excluded.",
+  "caveat": "Bao gồm mọi bản ghi đang có trong DB (có thể từ demo/kiểm thử). Không đại diện người dùng thật nếu DB chưa có dữ liệu sản xuất.",
+  "overall": {
+    "suggested": 0,
+    "decided": 0,
+    "accepted": 0,
+    "rejected": 0,
+    "pending": 0,
+    "acceptance_rate": null
+  },
+  "by_tag": []
+}

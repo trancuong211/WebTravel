@@ -1,0 +1,33 @@
+{
+  "name": "hanoi-travel-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API cho website du lịch Hà Nội",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js up",
+    "migrate:down": "node scripts/migrate.js down",
+    "seed:demo": "node scripts/seed-demo.js",
+    "seed:admin": "node scripts/seed-admin.js",
+    "data:demo": "node scripts/generate-demo-data.js",
+    "eval:tag-acceptance": "node scripts/tag-acceptance.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "node-pg-migrate": "^9.0.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
+  }
+}
