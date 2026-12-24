@@ -9,7 +9,7 @@ Nguyên tắc: `docs/ai-spec.md` là nguồn sự thật; không sửa tập tes
 ## Quyết định cần duyệt trước khi bắt đầu
 
 - **D1 — Tokenizer PhoBERT:** khuyến nghị **Phương án A**: làm đúng `docs/ai-spec.md` (VnCoreNLP + tối đa 256 token). Máy hiện có `pyvi` nhưng **chưa có Java và `py_vncorenlp`**, nên cần cài JDK 11+ và `py_vncorenlp`, tải model VnCoreNLP vào thư mục nội bộ (không commit). Nếu chọn **Phương án B** (dùng `pyvi` + 256 token), phải được duyệt sửa `docs/ai-spec.md` cho khớp vì tài liệu đang ghi VnCoreNLP.
-- **D2 — Dữ liệu hoạt động khi có dữ liệu team:** sao lưu bộ tổng hợp hiện tại sang thư mục riêng (đề xuất `ai/data/synthetic_demo/`) rồi mới thay `ai/data/places.csv` và `ai/data/reviews.csv` bằng dữ liệu team. Thêm chặn ghi đè vào `api/scripts/generate-demo-data.js` để `npm run data:demo` không vô tình ghi đè dữ liệu thật.
+- **D2 — Dữ liệu hoạt động khi có dữ liệu team:** sao lưu bộ tổng hợp hiện tại sang thư mục riêng (đề xuất `ai/data/synthetic_demo/`) rồi mới thay `ai/data/places.csv` và `ai/data/reviews.csv` bằng dữ liệu team. Thêm chặn ghi đè vào `web/backend/scripts/generate-demo-data.js` để `npm run data:demo` không vô tình ghi đè dữ liệu thật.
 - **D3 — Giấy phép dữ liệu team:** nhóm phải chốt giá trị `license` cho dữ liệu tự thu và ghi vào `ai/data/SOURCES.md`; nếu chưa rõ ghi `unknown`, không tự điền.
 
 ---
@@ -136,7 +136,7 @@ Kiểm tra chung giai đoạn 2: `cd ai && pytest`.
 ### Task 3.5 — Gán nhãn phần còn lại và chuẩn bị bộ dữ liệu team
 
 - Sau khi đạt kappa, gán nhãn toàn bộ đánh giá team; xử lý bất đồng bằng thảo luận và ghi nhãn cuối + người gán.
-- Sao lưu dữ liệu synthetic hiện tại (D2), rồi đưa `places.csv`/`reviews.csv` team vào đường dẫn hoạt động; thêm chặn ghi đè vào `api/scripts/generate-demo-data.js` nếu D2 được duyệt.
+- Sao lưu dữ liệu synthetic hiện tại (D2), rồi đưa `places.csv`/`reviews.csv` team vào đường dẫn hoạt động; thêm chặn ghi đè vào `web/backend/scripts/generate-demo-data.js` nếu D2 được duyệt.
 - Chạy `python ai/scripts/prepare_data.py`; xác nhận test chỉ team, không còn synthetic trong dữ liệu huấn luyện chính thức.
 
 ---
@@ -174,7 +174,7 @@ Kiểm tra chung giai đoạn 2: `cd ai && pytest`.
 ### Task 5.3 — Đo tỷ lệ chấp nhận thẻ AI từ thao tác thật
 
 - Chạy hệ thống thật với DB (PostgreSQL/Docker) và AI thật (`AI_MOCK=0`); để chủ địa điểm thật tạo/sửa địa điểm, nhận gợi ý thẻ và gửi duyệt để bảng `tag_suggestions` ghi nhận `accepted`.
-- Chạy `cd api && npm run eval:tag-acceptance`; xác nhận có bản ghi thật, không chạy bằng mock; ghi báo cáo `ai/reports/tag_acceptance.{md,json}` với origin/ngày tạo và theo từng thẻ.
+- Chạy `cd web/backend && npm run eval:tag-acceptance`; xác nhận có bản ghi thật, không chạy bằng mock; ghi báo cáo `ai/reports/tag_acceptance.{md,json}` với origin/ngày tạo và theo từng thẻ.
 
 ### Task 5.4 — Chốt tài liệu
 

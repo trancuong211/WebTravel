@@ -278,12 +278,12 @@ def jaccard(first: set[str], second: set[str]) -> float:
 
 
 def place_locations(demo_path: Path | None = None) -> dict[str, tuple[float, float]]:
-    """places.csv không có tọa độ; đọc từ api/data/demo.json (nguồn demo) nếu có."""
-    demo_path = demo_path or (AI_DIR.parent / "api" / "data" / "demo.json")
+    """places.csv không có tọa độ; đọc từ web/backend/data/demo.json (nguồn demo) nếu có."""
+    demo_path = demo_path or (AI_DIR.parent / "web" / "backend" / "data" / "demo.json")
     if not demo_path.exists():
         raise SystemExit(
             f"Không tìm thấy {demo_path} để lấy tọa độ địa điểm cho cấu hình E. "
-            "Cần đưa tọa độ vào places.csv hoặc giữ api/data/demo.json."
+            "Cần đưa tọa độ vào places.csv hoặc giữ web/backend/data/demo.json."
         )
     demo = json.loads(demo_path.read_text(encoding="utf-8"))
     locations = {}
@@ -404,7 +404,7 @@ def write_pending_report(
         "",
         "Thẻ dự đoán cho truy vấn lấy từ mô hình cơ sở `ai/artifacts/baseline/tags.joblib` (TF-IDF + Logistic Regression).",
         "Giá trị cảm xúc địa điểm = (tổng giá trị + 5)/(n + 10) từ nhãn cảm xúc trong `ai/data/reviews.csv`.",
-        "Tọa độ địa điểm đọc từ `api/data/demo.json`.",
+        "Tọa độ địa điểm đọc từ `web/backend/data/demo.json`.",
         "",
         "## Bảng chấm điểm",
         "",

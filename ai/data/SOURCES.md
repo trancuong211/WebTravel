@@ -19,7 +19,7 @@ Mỗi nguồn một mục. Chưa có mục thì chưa nạp dữ liệu. Điều
 - Ngày tải: 2026-12-19
 - Người tải: nhóm
 - Cách lấy: nhóm tự soạn
-- Điều khoản (nguyên văn): CC0-1.0 (theo metadata hiện có trong `api/data/demo.json` và `ai/data/README.md`)
+- Điều khoản (nguyên văn): CC0-1.0 (theo metadata hiện có trong `web/backend/data/demo.json` và `ai/data/README.md`)
 - Cách trích dẫn: Dữ liệu demo tổng hợp của nhóm, không trích dẫn như dữ liệu thực tế
 - Hạn chế: Chỉ dùng để kiểm tra code/pipeline; không dùng làm kết quả báo cáo/đánh giá
 - File thỏa thuận đã ký (nếu có): không có

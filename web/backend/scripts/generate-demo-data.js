@@ -7,7 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..', '..');
+const ROOT = path.join(__dirname, '..', '..', '..');
 const API_DATA = path.join(__dirname, '..', 'data');
 const AI_DATA = path.join(ROOT, 'ai', 'data');
 

@@ -3,7 +3,7 @@
  * Đo tỷ lệ chấp nhận thẻ AI từ bảng tag_suggestions.
  *
  * Cách dùng (đặt AI_MOCK=0):
- *   cd api && npm run eval:tag-acceptance
+ *   cd web/backend && npm run eval:tag-acceptance
  *
  * Ghi:
  *   ai/reports/tag_acceptance.json
@@ -84,14 +84,14 @@ async function main() {
     by_tag: perTag,
   };
 
-  const reportsDir = path.resolve(__dirname, '..', '..', 'ai', 'reports');
+  const reportsDir = path.resolve(__dirname, '..', '..', '..', 'ai', 'reports');
   fs.mkdirSync(reportsDir, { recursive: true });
   fs.writeFileSync(path.join(reportsDir, 'tag_acceptance.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
 
   const lines = [
     '# Tỷ lệ chấp nhận thẻ AI',
     '',
-    `Sinh lúc ${generatedAt} bởi \`api/scripts/tag-acceptance.js\`.`,
+    `Sinh lúc ${generatedAt} bởi \`web/backend/scripts/tag-acceptance.js\`.`,
     '',
     '## Nguồn và quy ước',
     '',

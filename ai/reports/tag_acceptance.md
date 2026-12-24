@@ -1,6 +1,6 @@
 # Tỷ lệ chấp nhận thẻ AI
 
-Sinh lúc 2026-12-19T14:14:23.760Z bởi `api/scripts/tag-acceptance.js`.
+Sinh lúc 2026-12-19T14:14:23.760Z bởi `web/backend/scripts/tag-acceptance.js`.
 
 ## Nguồn và quy ước
 
