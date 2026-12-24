@@ -31,3 +31,21 @@ python ai/scripts/prepare_data.py --freeze   # ghi split chính thức vào ai/d
    python ai/scripts/compute_kappa.py
    ```
 4. Chỉ dùng dữ liệu gán nhãn cho báo cáo chính thức khi đủ 200 mẫu và Cohen's kappa >= 0,7.
+
+## Thu dữ liệu nhóm tự thu (chưa có dữ liệu thật)
+
+Dùng `team_templates/` và `ai/scripts/team_data.py` để tạo dữ liệu `origin=team`; xem hướng dẫn chi tiết trong `team_templates/README.md`. Quy trình tóm tắt:
+
+```bash
+python ai/scripts/team_data.py import-reviews \
+  --places ai/data/team/places.csv \
+  --responses ai/data/team/form_responses.csv \
+  --out ai/data/team/reviews_draft.csv
+python ai/scripts/team_data.py make-annotation \
+  --input ai/data/team/reviews_draft.csv \
+  --out ai/data/annotation/reviews_to_label.csv \
+  --count 200 --seed 42
+python ai/scripts/team_data.py check --data-dir ai/data/team
+```
+
+Script chỉ nhận `origin=team`, bỏ phản hồi không đồng ý/địa điểm lạ/trùng lặp/có email hoặc số điện thoại, và từ chối ghi đè nếu thiếu `--force`. Không đụng tới `synthetic_demo/`; chỉ thay dữ liệu chính thức sau khi `check` báo `OK`.
