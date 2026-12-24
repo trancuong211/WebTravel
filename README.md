@@ -1,10 +1,10 @@
 # Du lịch Hà Nội tích hợp AI
 
 Website kết nối du khách, chủ địa điểm và quản trị viên với các địa điểm du lịch Hà Nội.
-Hệ thống gồm 3 phần:
+Hệ thống gồm 2 phần chính: `web/` (backend và giao diện) và `ai/`:
 
-- `web/`: React + Vite, giao diện tiếng Việt, responsive (dùng được từ 360px).
-- `api/`: Node.js 22 + Express + PostgreSQL 16 (pgvector), xử lý nghiệp vụ và phân quyền.
+- `web/frontend/`: React + Vite, giao diện tiếng Việt, responsive (dùng được từ 360px).
+- `web/backend/`: Node.js 22 + Express + PostgreSQL 16 (pgvector), xử lý nghiệp vụ và phân quyền.
 - `ai/`: Python 3.11 + FastAPI, dịch vụ nội bộ phân loại thẻ/cảm xúc và tạo embedding.
 
 > Dịch vụ AI lỗi hoặc tắt thì website vẫn hoạt động: tìm kiếm chuyển sang từ khóa,
@@ -47,7 +47,7 @@ docker compose ps
 ### 2.1. Áp dụng migration
 
 ```bash
-cd api
+cd web/backend
 npm install
 npm run migrate
 ```
@@ -55,7 +55,7 @@ npm run migrate
 ### 2.2. Tạo tài khoản quản trị và nạp dữ liệu demo
 
 ```bash
-# đang ở thư mục api/
+# đang ở thư mục web/backend/
 npm run seed:admin
 npm run seed:demo
 ```
@@ -71,8 +71,8 @@ Tài khoản demo (mật khẩu lấy từ `.env`):
 | Vai trò | Email | Mật khẩu mặc định |
 |---|---|---|
 | Quản trị viên | `admin@example.com` | `DoiMatKhau123` |
-| Chủ địa điểm demo | xem `api/data/demo.json` (`users[].email`) | `DemoMatKhau123` |
-| Du khách demo | xem `api/data/demo.json` (`users[].email`) | `DemoMatKhau123` |
+| Chủ địa điểm demo | xem `web/backend/data/demo.json` (`users[].email`) | `DemoMatKhau123` |
+| Du khách demo | xem `web/backend/data/demo.json` (`users[].email`) | `DemoMatKhau123` |
 
 ### 2.3. Dừng hệ thống
 
@@ -89,10 +89,10 @@ Các lệnh dưới đây chạy trên máy host, cần PostgreSQL của Docker 
 
 ```bash
 # Test API (Vitest + Supertest, dùng DB thật)
-cd api && npm test
+cd web/backend && npm test
 
 # Build giao diện web (kiểm tra biên dịch)
-cd web && npm run build
+cd web/frontend && npm run build
 
 # Test dịch vụ AI (pytest)
 cd ai
@@ -102,19 +102,19 @@ pytest
 
 Ghi chú:
 
-- `api` test dùng chung DB với dữ liệu demo; các test tự tạo dữ liệu riêng và dọn sạch sau khi chạy.
+- `web/backend` test dùng chung DB với dữ liệu demo; các test tự tạo dữ liệu riêng và dọn sạch sau khi chạy.
 - `ai` test chạy ở chế độ `AI_MOCK=1`; test mô hình thật (`tests/test_real_models.py`) cần các
   bundle trong `ai/artifacts/baseline/` và sẽ tự bỏ qua nếu chưa huấn luyện.
-- Test đầu cuối ba vai trò nằm ở `api/tests/e2e-flow.test.js` (du khách, chủ địa điểm, quản trị viên).
+- Test đầu cuối ba vai trò nằm ở `web/backend/tests/e2e-flow.test.js` (du khách, chủ địa điểm, quản trị viên).
 
 ## 4. Dữ liệu và đánh giá AI
 
 ### 4.1. Chuẩn bị dữ liệu
 
 ```bash
-# Sinh lại CSV cho AI từ api/data/demo.json (44 địa điểm, 240 đánh giá, 60 truy vấn)
-cd api && npm run data:demo     # tự dừng nếu places.csv/reviews.csv hiện tại không phải origin=synthetic
-cd ../ai
+# Sinh lại CSV cho AI từ web/backend/data/demo.json (44 địa điểm, 240 đánh giá, 60 truy vấn)
+cd web/backend && npm run data:demo     # tự dừng nếu places.csv/reviews.csv hiện tại không phải origin=synthetic
+cd ../../ai
 python scripts/prepare_data.py            # chỉ ghi split ra thư mục tạm, không đụng ai/data/splits/
 python scripts/prepare_data.py --freeze   # ghi split chính thức vào ai/data/splits/
 ```
@@ -197,7 +197,7 @@ không bịa số liệu. Xem `docs/evaluation.md` để biết quy ước chấ
 Khi đã có dữ liệu thao tác thật trong bảng `tag_suggestions`:
 
 ```bash
-cd api
+cd web/backend
 npm run eval:tag-acceptance       # dừng nếu AI_MOCK=1
 ```
 
@@ -233,18 +233,19 @@ Biến cấu hình xem tại `.env.example`.
 ## 6. Cấu trúc thư mục
 
 ```
-api/        Express API, migration, script seed/migrate, test
-  data/     demo.json (dữ liệu demo tổng hợp)
-  migrations/
-  scripts/
-  src/      nghiệp vụ, route, job nền phân tích cảm xúc
-  tests/
+web/        Web (backend và giao diện)
+  frontend/ React + Vite, trang khách, chi tiết, đặt chỗ, chủ địa điểm, quản trị
+  backend/  Express API, migration, script seed/migrate, test
+    data/     demo.json (dữ liệu demo tổng hợp)
+    migrations/
+    scripts/
+    src/      nghiệp vụ, route, job nền phân tích cảm xúc
+    tests/
 ai/         FastAPI service, dữ liệu và script đánh giá
   app/      endpoints /health, /predict/tags, /predict/sentiment, /embed
   data/     places.csv, reviews.csv, queries.csv, splits/, annotation/, evaluation/
   scripts/  prepare_data.py, train_eval.py, compute_kappa.py, ablation_eval.py, import_scores.py
   reports/  báo cáo sinh ra từ script
-web/        React + Vite, trang khách, chi tiết, đặt chỗ, chủ địa điểm, quản trị
 docs/       database.sql, openapi.yaml, decisions.md, requirements.md, tasks/
 ```
 

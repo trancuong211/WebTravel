@@ -33,7 +33,7 @@ Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-20T11:54:40.740029+
 
 Thẻ dự đoán cho truy vấn lấy từ mô hình cơ sở `ai/artifacts/baseline/tags.joblib` (TF-IDF + Logistic Regression).
 Giá trị cảm xúc địa điểm = (tổng giá trị + 5)/(n + 10) từ nhãn tổng hợp trong `ai/data/reviews.csv`.
-Tọa độ địa điểm đọc từ `api/data/demo.json`.
+Tọa độ địa điểm đọc từ `web/backend/data/demo.json`.
 
 ## Bảng chấm điểm
 

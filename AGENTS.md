@@ -9,17 +9,19 @@ Website kết nối du khách và địa điểm du lịch Hà Nội. Ba vai tr�
 4. Tùy task: `docs/database.sql`, `docs/openapi.yaml`, `docs/ai-spec.md`, `docs/evaluation.md`
 
 ## Cấu trúc và công nghệ
-- `web/`: React + Vite (JavaScript)
-- `api/`: Node.js 22 + Express, `pg`, test bằng Vitest + Supertest
+- `web/`: backend và giao diện website
+  - `web/frontend/`: React + Vite (JavaScript)
+  - `web/backend/`: Node.js 22 + Express, `pg`, test bằng Vitest + Supertest
 - `ai/`: Python 3.11 + FastAPI, test bằng pytest
+- `docs/`, `data/`: tài liệu và dữ liệu hạn chế dùng chung
 - PostgreSQL 16 + pgvector, chạy bằng Docker Compose
 
 ## Lệnh (TASK-001 phải làm cho các lệnh này chạy được)
 - Khởi động: `docker compose up --build`
-- Áp dụng migration: `cd api && npm run migrate`
-- Nạp dữ liệu demo: `cd api && npm run seed:demo`
-- Test API: `cd api && npm test`
-- Test web: `cd web && npm run build`
+- Áp dụng migration: `cd web/backend && npm run migrate`
+- Nạp dữ liệu demo: `cd web/backend && npm run seed:demo`
+- Test API: `cd web/backend && npm test`
+- Test web: `cd web/frontend && npm run build`
 - Test AI: `cd ai && pytest`
 
 ## Quy trình mỗi task
@@ -29,7 +31,7 @@ Website kết nối du khách và địa điểm du lịch Hà Nội. Ba vai tr�
 
 ## Quy tắc
 - `docs/database.sql` và `docs/openapi.yaml` là nguồn sự thật. Muốn đổi thì hỏi người trước, rồi sửa tài liệu cùng code.
-- Mọi thay đổi schema là một file migration mới trong `api/migrations/` (node-pg-migrate), không sửa migration đã chạy. Sau đó cập nhật `docs/database.sql` cho khớp.
+- Mọi thay đổi schema là một file migration mới trong `web/backend/migrations/` (node-pg-migrate), không sửa migration đã chạy. Sau đó cập nhật `docs/database.sql` cho khớp.
 - Dịch vụ AI lỗi hay tắt thì ứng dụng vẫn chạy bình thường.
 - SQL luôn dùng tham số, không ghép chuỗi.
 - Mật khẩu băm bằng bcrypt. Bí mật đặt trong `.env`, không commit; cập nhật `.env.example`.
