@@ -87,12 +87,14 @@ async function main() {
 
       const inserted = await client.query(
         `INSERT INTO places
-           (owner_id, name, description, address, latitude, longitude, status, reject_reason, source)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+           (owner_id, name, description, address, latitude, longitude,
+            price_min, price_max, status, reject_reason, source)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
          RETURNING id`,
         [
           ownerId, place.name, place.description, place.address,
-          place.lat, place.lng, place.status, place.rejectReason, place.source,
+          place.lat, place.lng, place.price_min ?? null, place.price_max ?? null,
+          place.status, place.rejectReason, place.source,
         ],
       );
       const placeId = inserted.rows[0].id;

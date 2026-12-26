@@ -29,7 +29,8 @@ DATA_DIR = AI_DIR / "data"
 TEAM_DIR = DATA_DIR / "team"
 
 PLACE_FIELDS = [
-    "id", "name", "description", "tags", "source", "license", "origin", "created_at",
+    "id", "name", "description", "tags", "price_min", "price_max",
+    "source", "license", "origin", "created_at",
 ]
 REVIEW_FIELDS = [
     "id", "place_id", "text", "label", "source", "license", "annotator", "origin", "created_at",
@@ -43,7 +44,7 @@ ANNOTATION_FIELDS = [
 ALLOWED_TAGS = {
     "di-tich", "bao-tang", "tam-linh", "thien-nhien", "am-thuc", "ca-phe",
     "lang-nghe", "gia-dinh", "check-in", "ve-dem", "mua-sam", "nghe-thuat",
-    "kien-truc", "ngoai-troi", "pho-co",
+    "kien-truc", "ngoai-troi", "pho-co", "luu-tru",
 }
 ALLOWED_LABELS = ("positive", "neutral", "negative")
 REQUIRED_PLACE_FIELDS = ["id", "name", "description", "tags", "source", "license", "origin", "created_at"]
@@ -58,7 +59,10 @@ MIN_REVIEWS, MAX_REVIEWS = 1000, 2000
 MAX_CLASS_SHARE = 0.20  # mỗi lớp phải chiếm tối thiểu 20%
 MIN_QUERIES, MAX_QUERIES = 50, 100
 
-TRUE_CONSENT = {"true", "yes", "1", "co", "dong y", "x", "checked", "tick"}
+TRUE_CONSENT = {
+    "true", "yes", "1", "co", "dong y", "x", "checked", "tick",
+    "toi dong y va muon tiep tuc tra loi",
+}
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
 # Số Việt Nam 10 chữ số (0 + 9 số) hoặc +84 + 9 số, cho phép khoảng trắng/chấm/gạch.
 PHONE_RE = re.compile(r"(?<!\d)(?:\+?84|0)(?:[ .-]?\d){9}(?!\d)")
@@ -97,6 +101,24 @@ def _is_true_consent(value: str) -> bool:
     return normalize_key(value) in TRUE_CONSENT
 
 
+def _price_error(price_min: object, price_max: object) -> str | None:
+    """Kiểm tra cặp giá VNĐ tùy chọn; trả về thông báo lỗi hoặc None."""
+    min_text = str(price_min or "").strip()
+    max_text = str(price_max or "").strip()
+    if bool(min_text) != bool(max_text):
+        return "Giá tối thiểu và giá tối đa phải có đủ cả hai hoặc để trống cả hai"
+    if not min_text and not max_text:
+        return None
+    for label, text in (("Giá tối thiểu", min_text), ("Giá tối đa", max_text)):
+        if not re.fullmatch(r"[0-9]+", text):
+            return f"{label} phải là số nguyên không âm"
+        if int(text) > 2147483647:
+            return f"{label} phải là số nguyên không âm trong giới hạn cho phép"
+    if int(min_text) > int(max_text):
+        return "Giá tối thiểu không được lớn hơn giá tối đa"
+    return None
+
+
 def load_team_places(path: Path) -> list[dict[str, str]]:
     """Đọc và kiểm tra danh sách địa điểm team."""
     if not path.exists():
@@ -127,6 +149,9 @@ def load_team_places(path: Path) -> list[dict[str, str]]:
             raise ValueError(
                 f"{path.name} dòng {line}: thẻ không hợp lệ {', '.join(invalid_tags)}"
             )
+        price_error = _price_error(clean["price_min"], clean["price_max"])
+        if price_error:
+            raise ValueError(f"{path.name} dòng {line}: {price_error}")
         name_key = normalize_key(clean["name"])
         if clean["id"] in seen_ids:
             raise ValueError(f"{path.name} dòng {line}: trùng id {clean['id']!r}")
@@ -344,6 +369,9 @@ def check_team_data(
                     errors.append(
                         f"places.csv dòng {line}: thẻ không hợp lệ {', '.join(bad_tags)}."
                     )
+                price_error = _price_error(row.get("price_min"), row.get("price_max"))
+                if price_error:
+                    errors.append(f"places.csv dòng {line}: {price_error}.")
                 if _has_pii(" ".join((row.get(field) or "") for field in ("name", "description"))):
                     errors.append(
                         f"places.csv dòng {line}: phát hiện thông tin cá nhân (email/số điện thoại)."

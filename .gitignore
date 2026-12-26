@@ -6,6 +6,7 @@ __pycache__/
 data/raw/
 ai/data/raw/
 ai/data/derived_restricted/
+ai/data/team/
 # Mô hình và checkpoint
 ai/models/
 *.ckpt

@@ -30,6 +30,33 @@ export function formatNumber(value, maximumFractionDigits = 2) {
   return Number(value).toLocaleString('vi-VN', { maximumFractionDigits });
 }
 
+export const PRICE_UNKNOWN_TEXT = 'Chưa có thông tin giá';
+
+function formatVndAmount(value) {
+  return Number(value).toLocaleString('vi-VN', { maximumFractionDigits: 0 });
+}
+
+export function formatVnd(value) {
+  if (value === null || value === undefined || Number.isNaN(Number(value))) return '—';
+  return `${formatVndAmount(value)} ₫`;
+}
+
+export function formatPriceRange(priceMin, priceMax) {
+  if (
+    priceMin === null || priceMin === undefined
+    || priceMax === null || priceMax === undefined
+  ) {
+    return PRICE_UNKNOWN_TEXT;
+  }
+  const min = Number(priceMin);
+  const max = Number(priceMax);
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return PRICE_UNKNOWN_TEXT;
+  if (min === 0 && max === 0) return 'Miễn phí';
+  if (min === 0) return `Miễn phí – ${formatVnd(max)}`;
+  if (min === max) return formatVnd(min);
+  return `${formatVndAmount(min)} – ${formatVnd(max)}`;
+}
+
 export function formatDateTime(value) {
   if (!value) return '';
   const date = new Date(value);
@@ -81,4 +108,8 @@ export function explainSentence(explain, tags = []) {
 
   const sentence = parts.join('; ');
   return `${sentence.charAt(0).toUpperCase()}${sentence.slice(1)}.`;
+}
+
+export function searchExplainSentence(explain, tags = []) {
+  return explainSentence(explain, tags) || 'Địa điểm phù hợp với tìm kiếm của bạn.';
 }

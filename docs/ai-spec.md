@@ -3,7 +3,7 @@
 ## Dữ liệu (`ai/data/`)
 
 ### File và cột
-- `places.csv`: id,name,description,tags (phân cách bằng `;`),source,license,origin
+- `places.csv`: id,name,description,tags (phân cách bằng `;`),source,license,origin; có thể có thêm cột tùy chọn `price_min`, `price_max` (VNĐ, số nguyên không âm, phải có đủ cả hai hoặc để trống cả hai, `price_min <= price_max`)
 - `reviews.csv`: id,place_id,text,label (positive|neutral|negative),source,license,annotator,origin
 - `origin` nhận một trong ba giá trị: `team` (nhóm tự thu), `public` (bộ công khai), `synthetic` (tổng hợp).
 

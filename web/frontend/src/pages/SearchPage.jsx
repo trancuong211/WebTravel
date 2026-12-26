@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { api, buildQuery } from '../api.js';
-import { explainSentence, formatNumber } from '../format.js';
+import { searchExplainSentence, formatNumber, formatPriceRange } from '../format.js';
 import { requestLocation } from '../location.js';
 import Notice from '../components/Notice.jsx';
 import { Stars, TagChips } from '../components/Widgets.jsx';
 
 export default function SearchPage({ tags, onOpenPlace }) {
   const [keyword, setKeyword] = useState('');
+  const [priceMinInput, setPriceMinInput] = useState('');
+  const [priceMaxInput, setPriceMaxInput] = useState('');
   const [coords, setCoords] = useState(null);
   const [locationMessage, setLocationMessage] = useState('');
   const [result, setResult] = useState(null);
@@ -20,10 +22,24 @@ export default function SearchPage({ tags, onOpenPlace }) {
       setError('Vui lòng nhập câu mô tả hoặc từ khóa cần tìm.');
       return;
     }
+    const minText = priceMinInput.trim();
+    const maxText = priceMaxInput.trim();
+    for (const [text, label] of [[minText, 'Giá tối thiểu'], [maxText, 'Giá tối đa']]) {
+      if (text !== '' && (!/^\d+$/.test(text) || Number(text) > 2147483647)) {
+        setError(`${label} phải là số nguyên không âm.`);
+        return;
+      }
+    }
+    if (minText !== '' && maxText !== '' && Number(minText) > Number(maxText)) {
+      setError('Giá tối thiểu không được lớn hơn giá tối đa.');
+      return;
+    }
     setLoading(true);
     try {
       const query = buildQuery({
         q: keyword.trim(),
+        price_min: minText,
+        price_max: maxText,
         lat: coords?.lat,
         lng: coords?.lng,
         limit: 10,
@@ -36,6 +52,11 @@ export default function SearchPage({ tags, onOpenPlace }) {
     } finally {
       setLoading(false);
     }
+  }
+
+  function clearPriceFilters() {
+    setPriceMinInput('');
+    setPriceMaxInput('');
   }
 
   async function useMyLocation() {
@@ -76,6 +97,30 @@ export default function SearchPage({ tags, onOpenPlace }) {
             placeholder="Ví dụ: không gian ngoài trời cho gia đình"
           />
         </label>
+        <label className="field">
+          <span>Giá tối thiểu (VNĐ)</span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            inputMode="numeric"
+            value={priceMinInput}
+            onChange={(event) => setPriceMinInput(event.target.value)}
+            placeholder="Ví dụ: 50000"
+          />
+        </label>
+        <label className="field">
+          <span>Giá tối đa (VNĐ)</span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            inputMode="numeric"
+            value={priceMaxInput}
+            onChange={(event) => setPriceMaxInput(event.target.value)}
+            placeholder="Ví dụ: 200000"
+          />
+        </label>
         <div className="filter-actions">
           <button type="button" className="btn btn-secondary" onClick={useMyLocation}>
             Dùng vị trí của tôi
@@ -83,6 +128,11 @@ export default function SearchPage({ tags, onOpenPlace }) {
           {coords && (
             <button type="button" className="btn btn-secondary" onClick={clearLocation}>
               Bỏ vị trí
+            </button>
+          )}
+          {(priceMinInput !== '' || priceMaxInput !== '') && (
+            <button type="button" className="btn btn-secondary" onClick={clearPriceFilters}>
+              Xóa khoảng giá
             </button>
           )}
         </div>
@@ -116,6 +166,7 @@ export default function SearchPage({ tags, onOpenPlace }) {
               <div className="result-body">
                 <h3>{place.name}</h3>
                 <p className="muted small">{place.address}</p>
+                <p className="muted small">Giá: {formatPriceRange(place.price_min, place.price_max)}</p>
                 <TagChips tags={place.tags} />
                 <div className="meta-row">
                   <Stars rating={place.avg_rating} />
@@ -126,7 +177,7 @@ export default function SearchPage({ tags, onOpenPlace }) {
                 </div>
               </div>
             </div>
-            <p className="explain">{explainSentence(place.explain, tags)}</p>
+            <p className="explain">{searchExplainSentence(place.explain, tags)}</p>
             <button type="button" className="btn btn-primary" onClick={() => onOpenPlace(place.id)}>
               Xem chi tiết
             </button>

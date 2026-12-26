@@ -8,9 +8,11 @@
 ## Đối tượng
 **User**: `id, email, full_name, role, is_active`
 
-**PlaceSummary**: `id, name, address, latitude, longitude, thumbnail, tags[{slug,name}], avg_rating, review_count, distance_km|null`
+**PlaceSummary**: `id, name, address, latitude, longitude, price_min|null, price_max|null, thumbnail, tags[{slug,name}], avg_rating, review_count, distance_km|null`
 
 **Place** (chi tiết): PlaceSummary + `description, images[url], status, reject_reason`. `status` và `reject_reason` chỉ trả cho owner của địa điểm và admin.
+
+**Giá địa điểm**: `price_min`, `price_max` là số nguyên không âm (VNĐ) hoặc cùng `null` khi chưa có thông tin. Khi gửi giá phải gửi đủ cả hai trường; khi tạo có thể bỏ cả hai; khi sửa bỏ cả hai trường thì giữ nguyên giá, gửi cả hai `null` thì xóa giá. `price_min <= price_max`. Lọc theo `price_min`/`price_max` dạng khoảng giao nhau, cho phép chỉ gửi một cận, loại địa điểm chưa có giá; `sort=price_asc` theo `price_min`, `sort=price_desc` theo `price_max`, địa điểm chưa có giá xếp cuối.
 
 **Review**: `id, place_id, user{id,full_name}, rating, content, sentiment|null, created_at`
 

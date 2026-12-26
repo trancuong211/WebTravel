@@ -5,6 +5,7 @@ import {
   explainSentence,
   formatDateTime,
   formatNumber,
+  formatPriceRange,
   todayInVietnam,
 } from '../format.js';
 import { requestLocation } from '../location.js';
@@ -228,6 +229,7 @@ export default function PlaceDetailPage({ placeId, user, tags, onOpenPlace, onBa
         <div className="detail-body">
           <h2>{place.name}</h2>
           <p className="muted">{place.address}</p>
+          <p><strong>Giá:</strong> {formatPriceRange(place.price_min, place.price_max)}</p>
           <div className="meta-row">
             <Stars rating={place.avg_rating} />
             <span className="muted small">{place.review_count} đánh giá</span>
@@ -379,6 +381,7 @@ export default function PlaceDetailPage({ placeId, user, tags, onOpenPlace, onBa
               <div className="result-body">
                 <h4>{item.name}</h4>
                 <p className="muted small">{item.address}</p>
+                <p className="muted small">Giá: {formatPriceRange(item.price_min, item.price_max)}</p>
                 <TagChips tags={item.tags} />
                 <p className="explain">{explainSentence(item.explain, tags)}</p>
                 <button type="button" className="btn btn-secondary btn-small" onClick={() => onOpenPlace(item.id)}>

@@ -25,7 +25,7 @@ const EXPECTED_COLUMNS = {
 const EXPECTED_TAGS = [
   'di-tich', 'bao-tang', 'tam-linh', 'thien-nhien', 'am-thuc', 'ca-phe',
   'lang-nghe', 'gia-dinh', 'check-in', 've-dem', 'mua-sam', 'nghe-thuat',
-  'kien-truc', 'ngoai-troi', 'pho-co',
+  'kien-truc', 'ngoai-troi', 'pho-co', 'luu-tru',
 ];
 
 describeDb('Lược đồ database sau migration đầu tiên', () => {
@@ -69,7 +69,7 @@ describeDb('Lược đồ database sau migration đầu tiên', () => {
     expect(installed).toContain('pg_trgm');
   });
 
-  it('có đúng 15 thẻ tham chiếu trong migration', async () => {
+  it('có đúng 16 thẻ tham chiếu trong migration', async () => {
     const { rows } = await pool.query('SELECT slug FROM tags ORDER BY slug');
     const slugs = rows.map((r) => r.slug);
 

@@ -322,6 +322,54 @@ const places = [
   },
 ];
 
+// Giá demo tổng hợp (VNĐ); null nghĩa là chưa có thông tin giá.
+const pricesByPlaceId = {
+  1: [0, 0],
+  2: [0, 0],
+  3: [0, 0],
+  4: [30000, 30000],
+  5: [30000, 60000],
+  6: [0, 0],
+  7: [0, 0],
+  8: [30000, 50000],
+  9: [40000, 40000],
+  10: [40000, 60000],
+  11: [30000, 50000],
+  12: [30000, 30000],
+  13: [0, 0],
+  14: [0, 0],
+  15: [50000, 120000],
+  16: [0, 0],
+  17: [0, 0],
+  18: [10000, 10000],
+  19: [60000, 100000],
+  20: [50000, 150000],
+  21: [0, 0],
+  22: [0, 0],
+  23: [0, 0],
+  24: [0, 0],
+  25: [50000, 150000],
+  26: [30000, 60000],
+  27: [25000, 60000],
+  28: [30000, 80000],
+  29: [100000, 300000],
+  30: [60000, 150000],
+  31: [0, 0],
+  32: [0, 0],
+  33: [0, 0],
+  34: [null, null],
+  35: [80000, 220000],
+  36: [50000, 150000],
+  37: [0, 0],
+  38: [50000, 150000],
+  39: [60000, 150000],
+  40: [0, 0],
+  41: [0, 0],
+  42: [0, 0],
+  43: [null, null],
+  44: [0, 0],
+};
+
 const statuses = {};
 for (let id = 1; id <= 40; id += 1) statuses[id] = 'approved';
 statuses[41] = 'pending';
@@ -403,16 +451,21 @@ function buildDemoOutputs({ now = new Date() } = {}) {
   const generatedAt = now.toISOString();
   const createdDate = generatedAt.slice(0, 10);
 
-  const demoPlaces = places.map((place) => ({
-    ...place,
-    status: statuses[place.id],
-    rejectReason: rejectReasons[place.id] || null,
-    images: images(place.id),
-    source: `seed-demo:place:${place.id}`,
-    license: 'CC0-1.0',
-    origin: 'synthetic',
-    created_at: createdDate,
-  }));
+  const demoPlaces = places.map((place) => {
+    const [priceMin, priceMax] = pricesByPlaceId[place.id] || [null, null];
+    return {
+      ...place,
+      price_min: priceMin,
+      price_max: priceMax,
+      status: statuses[place.id],
+      rejectReason: rejectReasons[place.id] || null,
+      images: images(place.id),
+      source: `seed-demo:place:${place.id}`,
+      license: 'CC0-1.0',
+      origin: 'synthetic',
+      created_at: createdDate,
+    };
+  });
 
   const reviews = [];
   let reviewId = 1;

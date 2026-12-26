@@ -976,7 +976,7 @@ def report_model_tables(summary: dict[str, Any]) -> str:
             lines.append(prov_line)
             lines.append("")
 
-    lines.append("### 2. Thẻ đa nhãn (15 thẻ)")
+    lines.append("### 2. Thẻ đa nhãn")
     lines.append("")
     lines.append("| Mô hình | Macro-F1 | Micro-F1 | Micro Precision | Micro Recall | Exact match | Thời gian (ms/địa điểm) |")
     lines.append("|---|---|---|---|---|---|---|")
@@ -1363,6 +1363,19 @@ def save_bundle(path: Path, model: dict[str, Any], metadata: dict[str, Any]) -> 
     joblib.dump(bundle, path)
 
 
+def print_prepare_failure(result: subprocess.CompletedProcess[str]) -> None:
+    print(
+        "DỪNG: prepare_data.py thất bại "
+        f"(mã thoát {result.returncode}); không huấn luyện và không ghi báo cáo."
+    )
+    if result.stdout:
+        print("STDOUT prepare_data.py:")
+        print(result.stdout.rstrip())
+    if result.stderr:
+        print("STDERR prepare_data.py:")
+        print(result.stderr.rstrip())
+
+
 def main() -> int:
     setup_stdout()
     check_not_mock()
@@ -1410,9 +1423,14 @@ def main() -> int:
                 "--freeze",
             ],
             check=False,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
         )
         if prepare_result.returncode != 0:
-            print("DỪNG: prepare_data.py thất bại; không huấn luyện và không ghi báo cáo.")
+            print_prepare_failure(prepare_result)
             return 2
         splits_dir = SPLITS_DIR
         use_official_split = True
@@ -1436,10 +1454,15 @@ def main() -> int:
                 "--sources-file", str(args.sources_file),
             ],
             check=False,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
         )
         if prepare_result.returncode != 0:
             shutil.rmtree(temp_dir, ignore_errors=True)
-            print("DỪNG: prepare_data.py thất bại; không huấn luyện và không ghi báo cáo.")
+            print_prepare_failure(prepare_result)
             return 2
         splits_dir = temp_dir
 

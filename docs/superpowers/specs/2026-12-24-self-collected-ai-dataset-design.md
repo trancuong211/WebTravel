@@ -26,7 +26,7 @@ Xây bộ dữ liệu thật do nhóm tự thu hoàn toàn (`origin=team`) để
 
 | File / nơi lưu | Cột chính | Quy mô đề xuất | Ghi chú |
 |---|---|---|---|
-| `ai/data/places.csv` | `id, name, description, tags, source, license, origin, created_at` | 30–50 địa điểm Hà Nội thật | Thẻ dùng đúng 15 slug trong `docs/database.sql`; tài liệu không quy định số tối thiểu nên cần thống nhất với giảng viên |
+| `ai/data/places.csv` | `id, name, description, tags, source, license, origin, created_at` | 30–50 địa điểm Hà Nội thật | Thẻ dùng đúng các slug trong `docs/database.sql` (15 slug ban đầu và `luu-tru`); tài liệu không quy định số tối thiểu nên cần thống nhất với giảng viên |
 | `ai/data/reviews.csv` | `id, place_id, text, label, source, license, annotator, origin, created_at` | 1.000–2.000 đánh giá | Thu qua biểu mẫu có lời đồng ý, không PII; mỗi lớp positive/neutral/negative tối thiểu 20%; `place_id` trỏ tới địa điểm `team` |
 | `ai/data/annotation/reviews_to_label.csv` | `id, text, label_annotator_a, label_annotator_b, note, origin, created_at` | 200 mẫu thử | Hai người gán độc lập; Cohen's kappa ≥ 0,7 mới gán đại trà |
 | `ai/data/queries.csv` | `id, text, lat, lng, origin, created_at` | 50–100 truy vấn | Tự soạn đa dạng; một phần có `lat/lng`, phần còn lại để trống |

@@ -82,6 +82,7 @@ TAG_NAMES = {
     "kien-truc": "Kiến trúc",
     "ngoai-troi": "Hoạt động ngoài trời",
     "pho-co": "Phố cổ",
+    "luu-tru": "Lưu trú",
 }
 SENTIMENT_VALUE = {"positive": 1.0, "neutral": 0.5, "negative": 0.0}
 

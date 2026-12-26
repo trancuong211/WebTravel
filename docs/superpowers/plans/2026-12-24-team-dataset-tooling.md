@@ -91,7 +91,7 @@ Expected: PASS.
 
 Bao gồm:
 1. `import_responses` ghép tên địa điểm không dấu/khác hoa thường, bỏ dòng không đồng ý, địa điểm lạ, PII, trùng lặp; kiểm tra cột đầu ra, `origin=team`, `label`/`annotator` rỗng, `license=unknown`.
-2. `load_team_places` từ chối file có `origin` khác `team` hoặc thẻ ngoài 15 slug.
+2. `load_team_places` từ chối file có `origin` khác `team` hoặc thẻ ngoài danh sách slug hợp lệ (15 slug ban đầu và `luu-tru`).
 3. `make_annotation_sample` tạo đúng số mẫu, cột annotation, nhãn trống, `origin=team`, tất định theo seed; từ chối dữ liệu synthetic và từ chối khi không đủ mẫu.
 4. `check_team_data` pass với bộ 30 địa điểm + 1.000 đánh giá cân bằng + 50 truy vấn (một nửa có tọa độ) và báo lỗi khi thiếu lớp, có synthetic, truy vấn thiếu một tọa độ hoặc PII.
 5. CLI không ghi đè file đích nếu thiếu `--force`; có `--force` thì ghi.

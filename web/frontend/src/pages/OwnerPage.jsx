@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api.js';
-import { BOOKING_STATUS_LABELS, PLACE_STATUS_LABELS } from '../format.js';
+import { BOOKING_STATUS_LABELS, PLACE_STATUS_LABELS, formatPriceRange } from '../format.js';
 import Notice from '../components/Notice.jsx';
 import { TagChips } from '../components/Widgets.jsx';
 
@@ -9,6 +9,12 @@ function PlaceForm({ tags, place, onSaved, onCancel }) {
   const [address, setAddress] = useState(place?.address || '');
   const [latitude, setLatitude] = useState(place ? String(place.latitude) : '21.0285');
   const [longitude, setLongitude] = useState(place ? String(place.longitude) : '105.8542');
+  const [priceMin, setPriceMin] = useState(
+    place?.price_min !== null && place?.price_min !== undefined ? String(place.price_min) : '',
+  );
+  const [priceMax, setPriceMax] = useState(
+    place?.price_max !== null && place?.price_max !== undefined ? String(place.price_max) : '',
+  );
   const [description, setDescription] = useState(place?.description || '');
   const [imageText, setImageText] = useState((place?.images || []).join('\n'));
   const [selectedTagIds, setSelectedTagIds] = useState(
@@ -86,6 +92,35 @@ function PlaceForm({ tags, place, onSaved, onCancel }) {
       setError('Kinh độ phải là số từ -180 đến 180.');
       return;
     }
+    const priceMinText = priceMin.trim();
+    const priceMaxText = priceMax.trim();
+    if ((priceMinText === '') !== (priceMaxText === '')) {
+      setError('Vui lòng nhập cả giá tối thiểu và giá tối đa, hoặc để trống cả hai.');
+      return;
+    }
+    let parsedPriceMin = null;
+    let parsedPriceMax = null;
+    if (priceMinText !== '') {
+      if (!/^\d+$/.test(priceMinText) || !/^\d+$/.test(priceMaxText)) {
+        setError('Giá phải là số nguyên không âm (VNĐ).');
+        return;
+      }
+      parsedPriceMin = Number(priceMinText);
+      parsedPriceMax = Number(priceMaxText);
+      if (
+        !Number.isSafeInteger(parsedPriceMin)
+        || !Number.isSafeInteger(parsedPriceMax)
+        || parsedPriceMin > 2147483647
+        || parsedPriceMax > 2147483647
+      ) {
+        setError('Giá vượt quá giới hạn cho phép.');
+        return;
+      }
+      if (parsedPriceMin > parsedPriceMax) {
+        setError('Giá tối thiểu không được lớn hơn giá tối đa.');
+        return;
+      }
+    }
     const imageUrls = imageText
       .split('\n')
       .map((line) => line.trim())
@@ -101,6 +136,8 @@ function PlaceForm({ tags, place, onSaved, onCancel }) {
       description: description.trim(),
       latitude: lat,
       longitude: lng,
+      price_min: parsedPriceMin,
+      price_max: parsedPriceMax,
       tag_ids: selectedTagIds,
       image_urls: imageUrls,
     };
@@ -155,6 +192,33 @@ function PlaceForm({ tags, place, onSaved, onCancel }) {
             <input type="number" step="any" inputMode="decimal" value={longitude} onChange={(event) => setLongitude(event.target.value)} />
           </label>
         </div>
+        <div className="field-row">
+          <label className="field">
+            <span>Giá tối thiểu (VNĐ)</span>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              inputMode="numeric"
+              value={priceMin}
+              onChange={(event) => setPriceMin(event.target.value)}
+              placeholder="Ví dụ: 50000"
+            />
+          </label>
+          <label className="field">
+            <span>Giá tối đa (VNĐ)</span>
+            <input
+              type="number"
+              min="0"
+              step="1"
+              inputMode="numeric"
+              value={priceMax}
+              onChange={(event) => setPriceMax(event.target.value)}
+              placeholder="Ví dụ: 200000"
+            />
+          </label>
+        </div>
+        <p className="muted small">Nhập cả hai giá hoặc để trống cả hai. Nhập 0 nếu miễn phí.</p>
         <label className="field">
           <span>Mô tả</span>
           <textarea
@@ -400,6 +464,7 @@ export default function OwnerPage({ tags }) {
                       </span>
                     </div>
                     <p className="muted small">{place.address}</p>
+                    <p className="muted small">Giá: {formatPriceRange(place.price_min, place.price_max)}</p>
                     <p className="description-clamp">{place.description}</p>
                     <TagChips tags={place.tags} />
                     {place.status === 'rejected' && place.reject_reason && (
