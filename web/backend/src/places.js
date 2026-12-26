@@ -1,6 +1,6 @@
 const { getPool } = require('./db');
 const { HttpError } = require('./http-error');
-const { parseOptionalNumber } = require('./validation');
+const { parseOptionalNumber, parseOptionalNonNegativeInt, MAX_PRICE } = require('./validation');
 const { embedText, predictTags } = require('./ai-client');
 
 const PLACE_STATUSES = ['draft', 'pending', 'approved', 'rejected'];
@@ -34,6 +34,7 @@ const THUMBNAIL = `(
 
 const SUMMARY_FIELDS = `
   p.id, p.name, p.address, p.latitude, p.longitude,
+  p.price_min, p.price_max,
   ${THUMBNAIL} AS thumbnail,
   ${TAG_JSON} AS tags,
   ${AVG_RATING} AS avg_rating,
@@ -70,6 +71,8 @@ function serializePlaceSummary(row) {
     longitude: row.longitude,
     thumbnail: row.thumbnail ?? null,
     tags: row.tags ?? [],
+    price_min: row.price_min ?? null,
+    price_max: row.price_max ?? null,
     avg_rating: row.avg_rating ?? null,
     review_count: row.review_count ?? 0,
     distance_km: row.distance_km ?? null,
@@ -127,7 +130,44 @@ function parsePlaceBody(body) {
     throw new HttpError(400, 'Kinh độ phải là số từ -180 đến 180');
   }
 
-  const result = { name, description, address, latitude, longitude };
+  const hasPriceMin = Object.prototype.hasOwnProperty.call(body, 'price_min');
+  const hasPriceMax = Object.prototype.hasOwnProperty.call(body, 'price_max');
+  let hasPrice = false;
+  let priceMin = null;
+  let priceMax = null;
+  if (hasPriceMin || hasPriceMax) {
+    if (!hasPriceMin || !hasPriceMax) {
+      throw new HttpError(400, 'Cần cung cấp cả hai giá tối thiểu và giá tối đa');
+    }
+    hasPrice = true;
+    if (body.price_min !== null || body.price_max !== null) {
+      if (body.price_min === null || body.price_max === null) {
+        throw new HttpError(400, 'Cần cung cấp cả hai giá tối thiểu và giá tối đa');
+      }
+      if (!Number.isSafeInteger(body.price_min) || body.price_min < 0 || body.price_min > MAX_PRICE) {
+        throw new HttpError(400, 'Giá tối thiểu phải là số nguyên không âm');
+      }
+      if (!Number.isSafeInteger(body.price_max) || body.price_max < 0 || body.price_max > MAX_PRICE) {
+        throw new HttpError(400, 'Giá tối đa phải là số nguyên không âm');
+      }
+      if (body.price_min > body.price_max) {
+        throw new HttpError(400, 'Giá tối thiểu không được lớn hơn giá tối đa');
+      }
+      priceMin = body.price_min;
+      priceMax = body.price_max;
+    }
+  }
+
+  const result = {
+    name,
+    description,
+    address,
+    latitude,
+    longitude,
+    priceMin,
+    priceMax,
+    hasPrice,
+  };
 
   if (Object.prototype.hasOwnProperty.call(body, 'tag_ids')) {
     if (!Array.isArray(body.tag_ids)) {
@@ -250,10 +290,14 @@ async function createPlace(ownerId, body) {
     if (hasTagIds) await ensureTagsExist(client, input.tagIds);
 
     const { rows } = await client.query(
-      `INSERT INTO places (owner_id, name, description, address, latitude, longitude)
-       VALUES ($1, $2, $3, $4, $5, $6)
+      `INSERT INTO places
+         (owner_id, name, description, address, latitude, longitude, price_min, price_max)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id`,
-      [ownerId, input.name, input.description, input.address, input.latitude, input.longitude],
+      [
+        ownerId, input.name, input.description, input.address,
+        input.latitude, input.longitude, input.priceMin, input.priceMax,
+      ],
     );
     placeId = rows[0].id;
 
@@ -307,16 +351,19 @@ async function updatePlace(placeId, ownerId, body) {
       nextStatus = 'pending';
       nextRejectReason = null;
     }
+    const nextPriceMin = input.hasPrice ? input.priceMin : existing.price_min;
+    const nextPriceMax = input.hasPrice ? input.priceMax : existing.price_max;
 
     await client.query(
       `UPDATE places
        SET name = $1, description = $2, address = $3,
-           latitude = $4, longitude = $5, status = $6, reject_reason = $7
-       WHERE id = $8`,
+           latitude = $4, longitude = $5, status = $6, reject_reason = $7,
+           price_min = $8, price_max = $9
+       WHERE id = $10`,
       [
         input.name, input.description, input.address,
         input.latitude, input.longitude, nextStatus, nextRejectReason,
-        placeId,
+        nextPriceMin, nextPriceMax, placeId,
       ],
     );
 
@@ -478,11 +525,31 @@ function parseFilters(query) {
     if (radiusKm <= 0) throw new HttpError(400, 'radius_km phải lớn hơn 0');
   }
 
-  return { q, tagSlugs, lat, lng, radiusKm };
+  const priceMin = parseOptionalNonNegativeInt(query.price_min, 'price_min');
+  const priceMax = parseOptionalNonNegativeInt(query.price_max, 'price_max');
+  if (priceMin !== null && priceMax !== null && priceMin > priceMax) {
+    throw new HttpError(400, 'price_min không được lớn hơn price_max');
+  }
+
+  let sort = null;
+  if (query.sort !== undefined) {
+    if (typeof query.sort !== 'string') {
+      throw new HttpError(400, 'sort không hợp lệ');
+    }
+    const trimmedSort = query.sort.trim();
+    if (trimmedSort !== '') {
+      if (trimmedSort !== 'price_asc' && trimmedSort !== 'price_desc') {
+        throw new HttpError(400, 'sort không hợp lệ');
+      }
+      sort = trimmedSort;
+    }
+  }
+
+  return { q, tagSlugs, lat, lng, radiusKm, priceMin, priceMax, sort };
 }
 
 async function listApprovedPlaces(filters, pagination) {
-  const { q, tagSlugs, lat, lng, radiusKm } = filters;
+  const { q, tagSlugs, lat, lng, radiusKm, priceMin, priceMax, sort } = filters;
   const { page, limit, offset } = pagination;
 
   const filterParams = [];
@@ -504,6 +571,18 @@ async function listApprovedPlaces(filters, pagination) {
       SELECT 1 FROM place_tags pt JOIN tags t ON t.id = pt.tag_id
       WHERE pt.place_id = p.id AND t.slug = ANY($${filterParams.length}::text[])
     )`);
+  }
+
+  if (priceMin !== null || priceMax !== null) {
+    where.push('p.price_min IS NOT NULL AND p.price_max IS NOT NULL');
+    if (priceMin !== null) {
+      filterParams.push(priceMin);
+      where.push(`p.price_max >= $${filterParams.length}::int`);
+    }
+    if (priceMax !== null) {
+      filterParams.push(priceMax);
+      where.push(`p.price_min <= $${filterParams.length}::int`);
+    }
   }
 
   const baseParams = [...filterParams];
@@ -543,9 +622,14 @@ async function listApprovedPlaces(filters, pagination) {
   const dataParams = [...countParams, limit, offset];
   const limitIdx = dataParams.length - 1;
   const offsetIdx = dataParams.length;
-  const orderSql = lat !== null
-    ? 'ORDER BY p.distance_km ASC, p.id ASC'
-    : 'ORDER BY p.id ASC';
+  let orderSql = 'ORDER BY p.id ASC';
+  if (sort === 'price_asc') {
+    orderSql = 'ORDER BY p.price_min ASC NULLS LAST, p.id ASC';
+  } else if (sort === 'price_desc') {
+    orderSql = 'ORDER BY p.price_max DESC NULLS LAST, p.id ASC';
+  } else if (lat !== null) {
+    orderSql = 'ORDER BY p.distance_km ASC, p.id ASC';
+  }
 
   const listResult = await getPool().query(
     `SELECT ${SUMMARY_FIELDS}, p.distance_km

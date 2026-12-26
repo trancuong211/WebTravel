@@ -2,6 +2,7 @@ const { HttpError } = require('./http-error');
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
+const MAX_PRICE = 2147483647;
 
 function parseId(raw, label = 'ID') {
   if (typeof raw !== 'string' || !/^[1-9]\d*$/.test(raw)) {
@@ -49,11 +50,30 @@ function parseOptionalNumber(raw, name) {
   return value;
 }
 
+function parseOptionalNonNegativeInt(raw, name) {
+  if (raw === undefined || raw === '') return null;
+  if (typeof raw !== 'string') {
+    throw new HttpError(400, `${name} phải là số nguyên không âm`);
+  }
+  const trimmed = raw.trim();
+  if (trimmed === '') return null;
+  if (!/^\d+$/.test(trimmed)) {
+    throw new HttpError(400, `${name} phải là số nguyên không âm`);
+  }
+  const value = Number(trimmed);
+  if (!Number.isSafeInteger(value) || value > MAX_PRICE) {
+    throw new HttpError(400, `${name} phải là số nguyên không âm`);
+  }
+  return value;
+}
+
 module.exports = {
   DEFAULT_LIMIT,
   MAX_LIMIT,
+  MAX_PRICE,
   parseId,
   parsePositiveInt,
   parsePagination,
   parseOptionalNumber,
+  parseOptionalNonNegativeInt,
 };

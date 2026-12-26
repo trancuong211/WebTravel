@@ -1,6 +1,6 @@
 const { getPool } = require('./db');
 const { HttpError } = require('./http-error');
-const { parseOptionalNumber, parsePositiveInt } = require('./validation');
+const { parseOptionalNumber, parseOptionalNonNegativeInt, parsePositiveInt } = require('./validation');
 const { SUMMARY_FIELDS, SENTIMENT_SQL, serializePlaceSummary } = require('./places');
 const { embedText, predictTags } = require('./ai-client');
 
@@ -48,6 +48,29 @@ function parseRankingPagination(query) {
   return { page, limit, offset: (page - 1) * limit };
 }
 
+function parseSearchPriceFilters(query) {
+  const priceMin = parseOptionalNonNegativeInt(query.price_min, 'price_min');
+  const priceMax = parseOptionalNonNegativeInt(query.price_max, 'price_max');
+  if (priceMin !== null && priceMax !== null && priceMin > priceMax) {
+    throw new HttpError(400, 'price_min không được lớn hơn price_max');
+  }
+  return { priceMin, priceMax };
+}
+
+function appendPriceFilterSql(params, priceMin, priceMax) {
+  if (priceMin === null && priceMax === null) return '';
+  const clauses = ['p.price_min IS NOT NULL', 'p.price_max IS NOT NULL'];
+  if (priceMin !== null) {
+    params.push(priceMin);
+    clauses.push(`p.price_max >= $${params.length}::int`);
+  }
+  if (priceMax !== null) {
+    params.push(priceMax);
+    clauses.push(`p.price_min <= $${params.length}::int`);
+  }
+  return ` AND ${clauses.join(' AND ')}`;
+}
+
 function tagOverlap(candidateSlugs, querySlugs) {
   const querySet = new Set(querySlugs);
   const shared = candidateSlugs.filter((slug) => querySet.has(slug));
@@ -84,13 +107,16 @@ function scoreCandidate({ similarity, tagOverlapValue, sentiment, distance }) {
   return base + 0.1 * near;
 }
 
-async function fetchScoredCandidates({ vectorLiteral, excludePlaceId, queryTagSlugs, lat, lng }) {
+async function fetchScoredCandidates({
+  vectorLiteral, excludePlaceId, queryTagSlugs, lat, lng, priceMin = null, priceMax = null,
+}) {
   const params = [vectorLiteral];
   let excludeSql = '';
   if (excludePlaceId) {
     params.push(excludePlaceId);
     excludeSql = `AND p.id <> $${params.length}`;
   }
+  const priceSql = appendPriceFilterSql(params, priceMin, priceMax);
   const { rows } = await getPool().query(
     `SELECT ${SUMMARY_FIELDS},
             (1 - (p.embedding <=> $1::vector))::float8 AS raw_similarity,
@@ -101,7 +127,7 @@ async function fetchScoredCandidates({ vectorLiteral, excludePlaceId, queryTagSl
             ), '[]'::json) AS tag_slugs,
             ${SENTIMENT_SQL}::float8 AS sentiment_value
      FROM places p
-     WHERE p.status = 'approved' AND p.embedding IS NOT NULL ${excludeSql}`,
+     WHERE p.status = 'approved' AND p.embedding IS NOT NULL ${excludeSql}${priceSql}`,
     params,
   );
 
@@ -140,18 +166,20 @@ function paginateRanked(ranked, { page, limit, offset }, fallback) {
   };
 }
 
-async function keywordFallback(q, lat, lng, pagination) {
+async function keywordFallback(q, lat, lng, pagination, priceMin = null, priceMax = null) {
+  const params = [q];
+  const priceSql = appendPriceFilterSql(params, priceMin, priceMax);
   const { rows } = await getPool().query(
     `SELECT ${SUMMARY_FIELDS},
             ${SENTIMENT_SQL}::float8 AS sentiment_value
      FROM places p
-     WHERE p.status = 'approved'
+     WHERE p.status = 'approved'${priceSql}
        AND (
          position(unaccent(lower($1::text)) in unaccent(lower(p.name || ' ' || p.description || ' ' || p.address))) > 0
          OR unaccent(lower(p.name || ' ' || p.description || ' ' || p.address)) % unaccent(lower($1::text))
        )
      ORDER BY p.id ASC`,
-    [q],
+    params,
   );
   const ranked = rows.map((row) => buildRankedItem(row, {
     queryTagSlugs: [],
@@ -170,6 +198,7 @@ async function searchPlaces(q, query) {
   }
   const keyword = q.trim();
   const { lat, lng } = parseLocation(query);
+  const { priceMin, priceMax } = parseSearchPriceFilters(query);
   const pagination = parseRankingPagination(query);
 
   const [vector, predicted] = await Promise.all([
@@ -177,7 +206,7 @@ async function searchPlaces(q, query) {
     predictTags(keyword),
   ]);
   if (!vector || !predicted) {
-    return keywordFallback(keyword, lat, lng, pagination);
+    return keywordFallback(keyword, lat, lng, pagination, priceMin, priceMax);
   }
 
   const predictedSlugs = [...new Set(predicted.map((item) => item.slug))];
@@ -196,10 +225,12 @@ async function searchPlaces(q, query) {
     queryTagSlugs,
     lat,
     lng,
+    priceMin,
+    priceMax,
   });
   if (ranked.length === 0) {
-    // Chưa có địa điểm nào được tạo embedding: vẫn trả kết quả theo từ khóa.
-    return keywordFallback(keyword, lat, lng, pagination);
+    // Chưa có địa điểm nào được tạo embedding (hoặc không khớp giá): vẫn trả kết quả theo từ khóa.
+    return keywordFallback(keyword, lat, lng, pagination, priceMin, priceMax);
   }
   return paginateRanked(ranked, pagination, false);
 }
@@ -276,6 +307,7 @@ module.exports = {
   haversineKm,
   parseLocation,
   parseRankingPagination,
+  parseSearchPriceFilters,
   scoreCandidate,
   tagOverlap,
   keywordFallback,

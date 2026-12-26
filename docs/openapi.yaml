@@ -146,6 +146,29 @@ paths:
         required: false
         schema:
           type: number
+      - name: price_min
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+        description: Giá tối thiểu (VNĐ), lọc theo khoảng giá giao nhau; bỏ qua địa điểm chưa có giá
+      - name: price_max
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+        description: Giá tối đa (VNĐ), lọc theo khoảng giá giao nhau; bỏ qua địa điểm chưa có giá
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - price_asc
+          - price_desc
+        description: price_asc xếp theo price_min tăng dần, price_desc theo price_max giảm dần; địa điểm chưa có giá xếp cuối, ưu tiên hơn sắp xếp theo khoảng cách
       - name: page
         in: query
         required: false
@@ -195,6 +218,16 @@ paths:
                   type: number
                 longitude:
                   type: number
+                price_min:
+                  type: integer
+                  minimum: 0
+                  nullable: true
+                  description: Giá tối thiểu (VNĐ); phải gửi cùng price_max, cả hai null để xóa giá
+                price_max:
+                  type: integer
+                  minimum: 0
+                  nullable: true
+                  description: Giá tối đa (VNĐ), không nhỏ hơn price_min; phải gửi cùng price_min
                 tag_ids:
                   type: array
                   items:
@@ -263,6 +296,16 @@ paths:
                   type: number
                 longitude:
                   type: number
+                price_min:
+                  type: integer
+                  minimum: 0
+                  nullable: true
+                  description: Giá tối thiểu (VNĐ); bỏ cả hai trường giá để giữ nguyên giá hiện tại, gửi cả hai null để xóa giá
+                price_max:
+                  type: integer
+                  minimum: 0
+                  nullable: true
+                  description: Giá tối đa (VNĐ), không nhỏ hơn price_min; bỏ cả hai trường giá để giữ nguyên giá hiện tại
                 tag_ids:
                   type: array
                   items:
@@ -381,6 +424,20 @@ paths:
         required: false
         schema:
           type: number
+      - name: price_min
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+        description: Giá tối thiểu (VNĐ), lọc theo khoảng giá giao nhau; bỏ qua địa điểm chưa có giá
+      - name: price_max
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+        description: Giá tối đa (VNĐ), lọc theo khoảng giá giao nhau; bỏ qua địa điểm chưa có giá
       description: 'Mỗi phần tử kết quả kèm `explain` {similarity, tag_overlap, shared_tags,
         sentiment, distance_km, score}. Khi AI lỗi, trả kết quả theo từ khóa và `fallback:
         true`.'

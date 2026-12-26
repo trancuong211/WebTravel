@@ -19,11 +19,21 @@ CREATE TABLE places (
   address TEXT NOT NULL,
   latitude DOUBLE PRECISION NOT NULL CHECK (latitude BETWEEN -90 AND 90),
   longitude DOUBLE PRECISION NOT NULL CHECK (longitude BETWEEN -180 AND 180),
+  price_min INT,
+  price_max INT,
   status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','pending','approved','rejected')),
   reject_reason TEXT,
   source TEXT,
   embedding vector(768),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  CONSTRAINT places_price_pair_check CHECK ((price_min IS NULL) = (price_max IS NULL)),
+  CONSTRAINT places_price_nonnegative_check CHECK (
+    (price_min IS NULL OR price_min >= 0)
+    AND (price_max IS NULL OR price_max >= 0)
+  ),
+  CONSTRAINT places_price_order_check CHECK (
+    price_min IS NULL OR price_max IS NULL OR price_min <= price_max
+  )
 );
 CREATE TABLE place_images (
   id SERIAL PRIMARY KEY,
@@ -76,4 +86,5 @@ INSERT INTO tags (slug, name) VALUES
  ('di-tich','Di tích'),('bao-tang','Bảo tàng'),('tam-linh','Tâm linh'),('thien-nhien','Thiên nhiên'),
  ('am-thuc','Ẩm thực'),('ca-phe','Cà phê'),('lang-nghe','Làng nghề'),('gia-dinh','Vui chơi gia đình'),
  ('check-in','Check-in'),('ve-dem','Về đêm'),('mua-sam','Mua sắm'),('nghe-thuat','Nghệ thuật'),
- ('kien-truc','Kiến trúc'),('ngoai-troi','Hoạt động ngoài trời'),('pho-co','Phố cổ');
+ ('kien-truc','Kiến trúc'),('ngoai-troi','Hoạt động ngoài trời'),('pho-co','Phố cổ'),
+ ('luu-tru','Lưu trú');

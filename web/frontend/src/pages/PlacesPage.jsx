@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, buildQuery } from '../api.js';
-import { formatNumber } from '../format.js';
+import { formatNumber, formatPriceRange } from '../format.js';
 import { requestLocation } from '../location.js';
 import Notice from '../components/Notice.jsx';
 import { Pagination, Stars, TagChips } from '../components/Widgets.jsx';
@@ -10,10 +10,15 @@ const PAGE_LIMIT = 20;
 export default function PlacesPage({ tags, onOpenPlace }) {
   const [keywordInput, setKeywordInput] = useState('');
   const [tagInput, setTagInput] = useState('');
+  const [priceMinInput, setPriceMinInput] = useState('');
+  const [priceMaxInput, setPriceMaxInput] = useState('');
+  const [sortInput, setSortInput] = useState('');
   const [radiusInput, setRadiusInput] = useState('');
   const [appliedRadius, setAppliedRadius] = useState('');
   const [coords, setCoords] = useState(null);
-  const [filters, setFilters] = useState({ q: '', tag: '', page: 1 });
+  const [filters, setFilters] = useState({
+    q: '', tag: '', priceMin: '', priceMax: '', sort: '', page: 1,
+  });
   const [data, setData] = useState({ items: [], page: 1, limit: PAGE_LIMIT, total: 0 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -26,6 +31,9 @@ export default function PlacesPage({ tags, onOpenPlace }) {
     const query = buildQuery({
       q: filters.q,
       tag: filters.tag,
+      price_min: filters.priceMin,
+      price_max: filters.priceMax,
+      sort: filters.sort,
       lat: coords?.lat,
       lng: coords?.lng,
       radius_km: coords && appliedRadius !== '' ? appliedRadius : undefined,
@@ -53,18 +61,42 @@ export default function PlacesPage({ tags, onOpenPlace }) {
       setError('Bán kính phải là số lớn hơn 0.');
       return;
     }
+    const minText = priceMinInput.trim();
+    const maxText = priceMaxInput.trim();
+    for (const [text, label] of [[minText, 'Giá tối thiểu'], [maxText, 'Giá tối đa']]) {
+      if (text !== '' && (!/^\d+$/.test(text) || Number(text) > 2147483647)) {
+        setError(`${label} phải là số nguyên không âm.`);
+        return;
+      }
+    }
+    if (minText !== '' && maxText !== '' && Number(minText) > Number(maxText)) {
+      setError('Giá tối thiểu không được lớn hơn giá tối đa.');
+      return;
+    }
     setAppliedRadius(radiusInput.trim());
-    setFilters({ q: keywordInput.trim(), tag: tagInput, page: 1 });
+    setFilters({
+      q: keywordInput.trim(),
+      tag: tagInput,
+      priceMin: minText,
+      priceMax: maxText,
+      sort: sortInput,
+      page: 1,
+    });
   }
 
   function resetFilters() {
     setKeywordInput('');
     setTagInput('');
+    setPriceMinInput('');
+    setPriceMaxInput('');
+    setSortInput('');
     setRadiusInput('');
     setAppliedRadius('');
     setCoords(null);
     setLocationMessage('');
-    setFilters({ q: '', tag: '', page: 1 });
+    setFilters({
+      q: '', tag: '', priceMin: '', priceMax: '', sort: '', page: 1,
+    });
   }
 
   async function useMyLocation() {
@@ -91,7 +123,7 @@ export default function PlacesPage({ tags, onOpenPlace }) {
       <div className="page-head">
         <div>
           <h2>Địa điểm du lịch Hà Nội</h2>
-          <p className="muted">Khám phá các địa điểm đã được duyệt, lọc theo từ khóa, thẻ và khoảng cách.</p>
+          <p className="muted">Khám phá các địa điểm đã được duyệt, lọc theo từ khóa, thẻ, khoảng cách, khoảng giá và sắp xếp.</p>
         </div>
       </div>
 
@@ -112,6 +144,38 @@ export default function PlacesPage({ tags, onOpenPlace }) {
             {tags.map((tag) => (
               <option key={tag.id} value={tag.slug}>{tag.name}</option>
             ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Giá tối thiểu (VNĐ)</span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            inputMode="numeric"
+            value={priceMinInput}
+            onChange={(event) => setPriceMinInput(event.target.value)}
+            placeholder="Ví dụ: 50000"
+          />
+        </label>
+        <label className="field">
+          <span>Giá tối đa (VNĐ)</span>
+          <input
+            type="number"
+            min="0"
+            step="1"
+            inputMode="numeric"
+            value={priceMaxInput}
+            onChange={(event) => setPriceMaxInput(event.target.value)}
+            placeholder="Ví dụ: 200000"
+          />
+        </label>
+        <label className="field">
+          <span>Sắp xếp</span>
+          <select value={sortInput} onChange={(event) => setSortInput(event.target.value)}>
+            <option value="">Mặc định</option>
+            <option value="price_asc">Giá tăng dần</option>
+            <option value="price_desc">Giá giảm dần</option>
           </select>
         </label>
         <div className="filter-actions">
@@ -164,6 +228,7 @@ export default function PlacesPage({ tags, onOpenPlace }) {
             <div className="place-card-body">
               <h3>{place.name}</h3>
               <p className="muted small">{place.address}</p>
+              <p className="muted small">Giá: {formatPriceRange(place.price_min, place.price_max)}</p>
               <TagChips tags={place.tags} />
               <div className="meta-row">
                 <Stars rating={place.avg_rating} />

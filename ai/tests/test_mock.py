@@ -3,7 +3,7 @@ import math
 TAG_SLUGS = {
     "di-tich", "bao-tang", "tam-linh", "thien-nhien", "am-thuc", "ca-phe",
     "lang-nghe", "gia-dinh", "check-in", "ve-dem", "mua-sam", "nghe-thuat",
-    "kien-truc", "ngoai-troi", "pho-co",
+    "kien-truc", "ngoai-troi", "pho-co", "luu-tru",
 }
 
 
