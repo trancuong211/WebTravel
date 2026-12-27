@@ -198,7 +198,7 @@ python ai/scripts/train_eval.py
   python ai/scripts/train_eval.py --no-phobert
   ```
 
-- Kết quả được ghi trong thư mục `ai/reports/` và `ai/artifacts/`. Chỉ báo cáo kết quả khi dữ liệu nguồn là `origin=team`; không dùng số liệu từ dữ liệu tổng hợp để báo cáo chính thức.
+- Kết quả được ghi trong thư mục `ai/reports/` và `ai/artifacts/`. Chỉ báo cáo chính thức trên người dùng thật khi dữ liệu nguồn là `origin=team`; dữ liệu tổng hợp chỉ dùng cho báo cáo kỹ thuật có ghi rõ `origin=synthetic`, không được trình bày như kết quả chính thức trên người dùng thật.
 - Không gửi dữ liệu thô ra dịch vụ ngoài trong quá trình làm.
 
 ## Xử lý lỗi thường gặp

@@ -1,8 +1,10 @@
 """Quy tắc truy xuất nguồn dữ liệu (`origin`) và ngày tạo cho các script AI.
 
 - `origin` chỉ nhận `team`, `public`, `synthetic`.
-- Dữ liệu tổng hợp chỉ để kiểm tra pipeline; script huấn luyện/đánh giá phải
-  dừng nếu gặp `origin=synthetic` trừ khi có `--allow-synthetic`.
+- Dữ liệu tổng hợp được phép dùng cho train, validation/test và báo cáo kỹ thuật;
+  script huấn luyện/đánh giá vẫn dừng nếu gặp `origin=synthetic` trừ khi có
+  `--allow-synthetic`, và phải ghi rõ nguồn synthetic, ngày tạo, không trình bày
+  như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật.
 - Mỗi `origin` dùng trong dữ liệu phải có mục tương ứng trong `ai/data/SOURCES.md`.
 """
 from __future__ import annotations
@@ -125,13 +127,16 @@ def guard_not_synthetic(
     if not allow_synthetic:
         raise ProvenanceError(
             f"DỪNG: gặp origin=synthetic trong {label} ({synthetic_count} dòng). "
-            "Chỉ dùng dữ liệu tổng hợp để kiểm tra pipeline; thêm --allow-synthetic "
-            "nếu thật sự muốn chạy. Kết quả từ dữ liệu tổng hợp không được dùng làm báo cáo."
+            "Dữ liệu tổng hợp được phép dùng cho train, validation/test và báo cáo kỹ thuật; "
+            "thêm --allow-synthetic nếu thật sự muốn chạy, đồng thời phải ghi rõ nguồn "
+            "synthetic và ngày tạo, không được trình bày như dữ liệu người dùng thật hay "
+            "kết quả chính thức trên người dùng thật."
         )
     print(
         f"CẢNH BÁO: đang chạy trên dữ liệu tổng hợp origin=synthetic trong {label} "
-        "do có --allow-synthetic; kết quả chỉ để kiểm tra pipeline, "
-        "không dùng làm kết quả báo cáo/đánh giá."
+        "do có --allow-synthetic; kết quả chỉ dùng cho train, validation/test và báo cáo "
+        "kỹ thuật, phải ghi rõ nguồn synthetic và ngày tạo, không được trình bày như dữ "
+        "liệu người dùng thật hay kết quả chính thức trên người dùng thật."
     )
     return True
 
@@ -151,15 +156,20 @@ def markdown_provenance_block(origin: str, generated_at: str, *, synthetic: bool
     ]
     if synthetic or origin in ("synthetic", "mixed"):
         lines.append(
-            "> **Cảnh báo:** Kết quả chỉ để kiểm tra pipeline, "
-            "không dùng làm kết quả báo cáo/đánh giá."
+            "> **Cảnh báo:** Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test "
+            "và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ "
+            "liệu người dùng thật hay kết quả chính thức trên người dùng thật."
         )
     return lines
 
 
 def warning_text(origin: str) -> str:
     if origin in ("synthetic", "mixed"):
-        return "Kết quả chỉ để kiểm tra pipeline, không dùng làm kết quả báo cáo/đánh giá."
+        return (
+            "Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; "
+            "phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay "
+            "kết quả chính thức trên người dùng thật."
+        )
     return ""
 
 

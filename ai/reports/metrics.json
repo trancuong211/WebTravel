@@ -1,6 +1,10 @@
 {
-  "generated_at": "2026-12-19T14:00:36.278366+00:00",
-  "dataset_note": "Dữ liệu demo tổng hợp (seed-demo:*, synthetic-demo), không phải dữ liệu người dùng thật.",
+  "generated_at": "2026-12-27T12:19:36.328583+00:00",
+  "origin": "synthetic",
+  "origin_counts": {
+    "synthetic": 284
+  },
+  "dataset_note": "Dữ liệu demo tổng hợp (origin=synthetic) (seed-demo:*, synthetic-demo); chỉ dùng cho train, validation/test và báo cáo kỹ thuật, không phải dữ liệu người dùng thật và không được trình bày như kết quả chính thức trên người dùng thật.",
   "data": {
     "places_train": 30,
     "places_val": 6,
@@ -8,12 +12,13 @@
     "reviews_train": 168,
     "reviews_val": 30,
     "reviews_test": 42,
-    "split_source": "ai/data/splits/split_ids.json",
-    "dataset_note": "Dữ liệu demo tổng hợp (seed-demo:*, synthetic-demo), không phải dữ liệu người dùng thật.",
     "origin": "synthetic",
     "origin_counts": {
       "synthetic": 284
-    }
+    },
+    "split_source": "ai/data/splits/split_ids.json",
+    "split_frozen": true,
+    "dataset_note": "Dữ liệu demo tổng hợp (origin=synthetic) (seed-demo:*, synthetic-demo); chỉ dùng cho train, validation/test và báo cáo kỹ thuật, không phải dữ liệu người dùng thật và không được trình bày như kết quả chính thức trên người dùng thật."
   },
   "seeds": [
     42,
@@ -21,9 +26,8 @@
     44
   ],
   "phobert": {
-    "status": "unavailable",
-    "model": "vinai/phobert-base",
-    "reason": "Không tải được vinai/phobert-base: You are trying to access a gated repo."
+    "status": "trained",
+    "model": "vinai/phobert-base"
   },
   "sentiment": {
     "lr": {
@@ -78,7 +82,7 @@
               "positive"
             ]
           },
-          "latency_ms_per_sample": 0.3503690476507126,
+          "latency_ms_per_sample": 0.41923809528400724,
           "predictions": [
             "positive",
             "positive",
@@ -173,7 +177,7 @@
               "positive"
             ]
           },
-          "latency_ms_per_sample": 0.13944999989776297,
+          "latency_ms_per_sample": 0.6640999999945052,
           "predictions": [
             "positive",
             "positive",
@@ -268,7 +272,7 @@
               "positive"
             ]
           },
-          "latency_ms_per_sample": 0.19007857155797647,
+          "latency_ms_per_sample": 0.7446214286097702,
           "predictions": [
             "positive",
             "positive",
@@ -371,12 +375,12 @@
           ]
         },
         "latency_ms_per_sample": {
-          "mean": 0.2266325397021507,
-          "std": 0.08990311680383774,
+          "mean": 0.6093198412960943,
+          "std": 0.13836962032135394,
           "values": [
-            0.3503690476507126,
-            0.13944999989776297,
-            0.19007857155797647
+            0.41923809528400724,
+            0.6640999999945052,
+            0.7446214286097702
           ]
         }
       }
@@ -433,7 +437,7 @@
               "positive"
             ]
           },
-          "latency_ms_per_sample": 0.3127904760947872,
+          "latency_ms_per_sample": 0.6596666666848163,
           "predictions": [
             "positive",
             "positive",
@@ -528,7 +532,7 @@
               "positive"
             ]
           },
-          "latency_ms_per_sample": 0.13842380957655787,
+          "latency_ms_per_sample": 0.6840142856769186,
           "predictions": [
             "positive",
             "positive",
@@ -623,7 +627,7 @@
               "positive"
             ]
           },
-          "latency_ms_per_sample": 0.1663309523705504,
+          "latency_ms_per_sample": 0.6834476190262995,
           "predictions": [
             "positive",
             "positive",
@@ -726,12 +730,367 @@
           ]
         },
         "latency_ms_per_sample": {
-          "mean": 0.20584841268063184,
-          "std": 0.07647289650671013,
+          "mean": 0.6757095237960113,
+          "std": 0.011346371695859402,
           "values": [
-            0.3127904760947872,
-            0.13842380957655787,
-            0.1663309523705504
+            0.6596666666848163,
+            0.6840142856769186,
+            0.6834476190262995
+          ]
+        }
+      }
+    },
+    "phobert": {
+      "label": "PhoBERT (vinai/phobert-base)",
+      "seeds": [
+        {
+          "seed": 42,
+          "metrics": {
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0,
+            "accuracy": 1.0,
+            "per_class": {
+              "negative": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 7
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 7
+              },
+              "positive": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 28
+              }
+            },
+            "confusion_matrix": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                0,
+                7,
+                0
+              ],
+              [
+                0,
+                0,
+                28
+              ]
+            ],
+            "confusion_labels": [
+              "negative",
+              "neutral",
+              "positive"
+            ]
+          },
+          "latency_ms_per_sample": 1.0825690476069991,
+          "predictions": [
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative"
+          ]
+        },
+        {
+          "seed": 43,
+          "metrics": {
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0,
+            "accuracy": 1.0,
+            "per_class": {
+              "negative": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 7
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 7
+              },
+              "positive": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 28
+              }
+            },
+            "confusion_matrix": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                0,
+                7,
+                0
+              ],
+              [
+                0,
+                0,
+                28
+              ]
+            ],
+            "confusion_labels": [
+              "negative",
+              "neutral",
+              "positive"
+            ]
+          },
+          "latency_ms_per_sample": 1.0427547618919994,
+          "predictions": [
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative"
+          ]
+        },
+        {
+          "seed": 44,
+          "metrics": {
+            "macro_f1": 1.0,
+            "weighted_f1": 1.0,
+            "accuracy": 1.0,
+            "per_class": {
+              "negative": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 7
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 7
+              },
+              "positive": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 28
+              }
+            },
+            "confusion_matrix": [
+              [
+                7,
+                0,
+                0
+              ],
+              [
+                0,
+                7,
+                0
+              ],
+              [
+                0,
+                0,
+                28
+              ]
+            ],
+            "confusion_labels": [
+              "negative",
+              "neutral",
+              "positive"
+            ]
+          },
+          "latency_ms_per_sample": 1.1580690476139786,
+          "predictions": [
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative",
+            "positive",
+            "positive",
+            "positive",
+            "positive",
+            "neutral",
+            "negative"
+          ]
+        }
+      ],
+      "aggregate": {
+        "metrics.macro_f1": {
+          "mean": 1.0,
+          "std": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "metrics.weighted_f1": {
+          "mean": 1.0,
+          "std": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "metrics.accuracy": {
+          "mean": 1.0,
+          "std": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "metrics.per_class.positive.f1": {
+          "mean": 1.0,
+          "std": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "metrics.per_class.neutral.f1": {
+          "mean": 1.0,
+          "std": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "metrics.per_class.negative.f1": {
+          "mean": 1.0,
+          "std": 0.0,
+          "values": [
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        "latency_ms_per_sample": {
+          "mean": 1.0944642857043256,
+          "std": 0.04782237021824707,
+          "values": [
+            1.0825690476069991,
+            1.0427547618919994,
+            1.1580690476139786
           ]
         }
       }
@@ -859,7 +1218,7 @@
               }
             }
           },
-          "latency_ms_per_sample": 1.0519124998609186,
+          "latency_ms_per_sample": 1.566187499975058,
           "thresholds": [
             0.45,
             0.5,
@@ -1047,7 +1406,7 @@
               }
             }
           },
-          "latency_ms_per_sample": 0.5964250003671623,
+          "latency_ms_per_sample": 2.4544625002818066,
           "thresholds": [
             0.45,
             0.5,
@@ -1235,7 +1594,7 @@
               }
             }
           },
-          "latency_ms_per_sample": 0.5805625005450565,
+          "latency_ms_per_sample": 2.7337500000612636,
           "thresholds": [
             0.45,
             0.5,
@@ -1370,12 +1729,12 @@
           ]
         },
         "latency_ms_per_sample": {
-          "mean": 0.7429666669243792,
-          "std": 0.21855365548958558,
+          "mean": 2.2514666667727092,
+          "std": 0.4977991758520213,
           "values": [
-            1.0519124998609186,
-            0.5964250003671623,
-            0.5805625005450565
+            1.566187499975058,
+            2.4544625002818066,
+            2.7337500000612636
           ]
         }
       }
@@ -1501,7 +1860,7 @@
               }
             }
           },
-          "latency_ms_per_sample": 0.9125500000664033,
+          "latency_ms_per_sample": 2.5904499998432584,
           "thresholds": [
             0.45,
             0.5,
@@ -1689,7 +2048,7 @@
               }
             }
           },
-          "latency_ms_per_sample": 0.5242999995971331,
+          "latency_ms_per_sample": 2.8072874997633335,
           "thresholds": [
             0.45,
             0.5,
@@ -1877,7 +2236,7 @@
               }
             }
           },
-          "latency_ms_per_sample": 0.5253125000308501,
+          "latency_ms_per_sample": 2.1656124999935855,
           "thresholds": [
             0.45,
             0.5,
@@ -2012,12 +2371,1099 @@
           ]
         },
         "latency_ms_per_sample": {
-          "mean": 0.6540541665647955,
-          "std": 0.1827846241574133,
+          "mean": 2.5211166665333926,
+          "std": 0.2665108311285794,
           "values": [
-            0.9125500000664033,
-            0.5242999995971331,
-            0.5253125000308501
+            2.5904499998432584,
+            2.8072874997633335,
+            2.1656124999935855
+          ]
+        }
+      }
+    },
+    "phobert": {
+      "label": "PhoBERT (vinai/phobert-base, multi-label)",
+      "seeds": [
+        {
+          "seed": 42,
+          "labels": [
+            "am-thuc",
+            "bao-tang",
+            "ca-phe",
+            "check-in",
+            "di-tich",
+            "gia-dinh",
+            "kien-truc",
+            "lang-nghe",
+            "mua-sam",
+            "nghe-thuat",
+            "ngoai-troi",
+            "pho-co",
+            "tam-linh",
+            "thien-nhien",
+            "ve-dem"
+          ],
+          "metrics": {
+            "macro_f1": 0.22760942760942762,
+            "micro_f1": 0.3564356435643564,
+            "micro_precision": 0.24,
+            "micro_recall": 0.6923076923076923,
+            "exact_match": 0.0,
+            "per_tag": {
+              "am-thuc": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "bao-tang": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 2
+              },
+              "ca-phe": {
+                "precision": 0.125,
+                "recall": 1.0,
+                "f1": 0.2222222222222222,
+                "support": 1
+              },
+              "check-in": {
+                "precision": 0.125,
+                "recall": 1.0,
+                "f1": 0.2222222222222222,
+                "support": 1
+              },
+              "di-tich": {
+                "precision": 0.375,
+                "recall": 1.0,
+                "f1": 0.5454545454545454,
+                "support": 3
+              },
+              "gia-dinh": {
+                "precision": 0.2857142857142857,
+                "recall": 1.0,
+                "f1": 0.4444444444444444,
+                "support": 2
+              },
+              "kien-truc": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 4
+              },
+              "lang-nghe": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "mua-sam": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "nghe-thuat": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "ngoai-troi": {
+                "precision": 0.42857142857142855,
+                "recall": 0.75,
+                "f1": 0.5454545454545454,
+                "support": 4
+              },
+              "pho-co": {
+                "precision": 0.125,
+                "recall": 1.0,
+                "f1": 0.2222222222222222,
+                "support": 1
+              },
+              "tam-linh": {
+                "precision": 0.375,
+                "recall": 1.0,
+                "f1": 0.5454545454545454,
+                "support": 3
+              },
+              "thien-nhien": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 4
+              },
+              "ve-dem": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            }
+          },
+          "latency_ms_per_sample": 9.45516250021683,
+          "thresholds": [
+            0.35,
+            0.5,
+            0.2,
+            0.35,
+            0.35,
+            0.4,
+            0.4,
+            0.5,
+            0.35,
+            0.5,
+            0.4,
+            0.35,
+            0.3,
+            0.5,
+            0.5
+          ],
+          "threshold_details": {
+            "0": {
+              "threshold": 0.35,
+              "val_f1": 0.4
+            },
+            "1": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "2": {
+              "threshold": 0.2,
+              "val_f1": 0.2857142857142857
+            },
+            "3": {
+              "threshold": 0.35,
+              "val_f1": 0.8
+            },
+            "4": {
+              "threshold": 0.35,
+              "val_f1": 0.5
+            },
+            "5": {
+              "threshold": 0.4,
+              "val_f1": 0.6666666666666666
+            },
+            "6": {
+              "threshold": 0.4,
+              "val_f1": 0.6666666666666666
+            },
+            "7": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "8": {
+              "threshold": 0.35,
+              "val_f1": 0.2857142857142857
+            },
+            "9": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "10": {
+              "threshold": 0.4,
+              "val_f1": 0.8888888888888888
+            },
+            "11": {
+              "threshold": 0.35,
+              "val_f1": 0.3333333333333333
+            },
+            "12": {
+              "threshold": 0.3,
+              "val_f1": 0.2857142857142857
+            },
+            "13": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "14": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            }
+          },
+          "predictions": [
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "seed": 43,
+          "labels": [
+            "am-thuc",
+            "bao-tang",
+            "ca-phe",
+            "check-in",
+            "di-tich",
+            "gia-dinh",
+            "kien-truc",
+            "lang-nghe",
+            "mua-sam",
+            "nghe-thuat",
+            "ngoai-troi",
+            "pho-co",
+            "tam-linh",
+            "thien-nhien",
+            "ve-dem"
+          ],
+          "metrics": {
+            "macro_f1": 0.20488215488215486,
+            "micro_f1": 0.36363636363636365,
+            "micro_precision": 0.25806451612903225,
+            "micro_recall": 0.6153846153846154,
+            "exact_match": 0.0,
+            "per_tag": {
+              "am-thuc": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "bao-tang": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 2
+              },
+              "ca-phe": {
+                "precision": 0.125,
+                "recall": 1.0,
+                "f1": 0.2222222222222222,
+                "support": 1
+              },
+              "check-in": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "di-tich": {
+                "precision": 0.375,
+                "recall": 1.0,
+                "f1": 0.5454545454545454,
+                "support": 3
+              },
+              "gia-dinh": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 2
+              },
+              "kien-truc": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 4
+              },
+              "lang-nghe": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "mua-sam": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "nghe-thuat": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "ngoai-troi": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 4
+              },
+              "pho-co": {
+                "precision": 0.125,
+                "recall": 1.0,
+                "f1": 0.2222222222222222,
+                "support": 1
+              },
+              "tam-linh": {
+                "precision": 0.6,
+                "recall": 1.0,
+                "f1": 0.75,
+                "support": 3
+              },
+              "thien-nhien": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 4
+              },
+              "ve-dem": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            }
+          },
+          "latency_ms_per_sample": 9.070687499843189,
+          "thresholds": [
+            0.3,
+            0.5,
+            0.25,
+            0.4,
+            0.35,
+            0.35,
+            0.4,
+            0.5,
+            0.35,
+            0.5,
+            0.35,
+            0.35,
+            0.3,
+            0.5,
+            0.5
+          ],
+          "threshold_details": {
+            "0": {
+              "threshold": 0.3,
+              "val_f1": 0.2857142857142857
+            },
+            "1": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "2": {
+              "threshold": 0.25,
+              "val_f1": 0.2857142857142857
+            },
+            "3": {
+              "threshold": 0.4,
+              "val_f1": 0.8888888888888888
+            },
+            "4": {
+              "threshold": 0.35,
+              "val_f1": 0.5
+            },
+            "5": {
+              "threshold": 0.35,
+              "val_f1": 0.6666666666666666
+            },
+            "6": {
+              "threshold": 0.4,
+              "val_f1": 0.6666666666666666
+            },
+            "7": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "8": {
+              "threshold": 0.35,
+              "val_f1": 0.2857142857142857
+            },
+            "9": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "10": {
+              "threshold": 0.35,
+              "val_f1": 0.8
+            },
+            "11": {
+              "threshold": 0.35,
+              "val_f1": 0.2857142857142857
+            },
+            "12": {
+              "threshold": 0.3,
+              "val_f1": 0.3333333333333333
+            },
+            "13": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "14": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            }
+          },
+          "predictions": [
+            [
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "seed": 44,
+          "labels": [
+            "am-thuc",
+            "bao-tang",
+            "ca-phe",
+            "check-in",
+            "di-tich",
+            "gia-dinh",
+            "kien-truc",
+            "lang-nghe",
+            "mua-sam",
+            "nghe-thuat",
+            "ngoai-troi",
+            "pho-co",
+            "tam-linh",
+            "thien-nhien",
+            "ve-dem"
+          ],
+          "metrics": {
+            "macro_f1": 0.23911495911495909,
+            "micro_f1": 0.4146341463414634,
+            "micro_precision": 0.30357142857142855,
+            "micro_recall": 0.6538461538461539,
+            "exact_match": 0.0,
+            "per_tag": {
+              "am-thuc": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "bao-tang": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 2
+              },
+              "ca-phe": {
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "support": 1
+              },
+              "check-in": {
+                "precision": 0.125,
+                "recall": 1.0,
+                "f1": 0.2222222222222222,
+                "support": 1
+              },
+              "di-tich": {
+                "precision": 0.375,
+                "recall": 1.0,
+                "f1": 0.5454545454545454,
+                "support": 3
+              },
+              "gia-dinh": {
+                "precision": 0.25,
+                "recall": 1.0,
+                "f1": 0.4,
+                "support": 2
+              },
+              "kien-truc": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 4
+              },
+              "lang-nghe": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "mua-sam": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "nghe-thuat": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "ngoai-troi": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 4
+              },
+              "pho-co": {
+                "precision": 0.16666666666666666,
+                "recall": 1.0,
+                "f1": 0.2857142857142857,
+                "support": 1
+              },
+              "tam-linh": {
+                "precision": 0.5,
+                "recall": 0.3333333333333333,
+                "f1": 0.4,
+                "support": 3
+              },
+              "thien-nhien": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 4
+              },
+              "ve-dem": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            }
+          },
+          "latency_ms_per_sample": 9.58249999985128,
+          "thresholds": [
+            0.4,
+            0.5,
+            0.3,
+            0.4,
+            0.3,
+            0.35,
+            0.4,
+            0.5,
+            0.35,
+            0.5,
+            0.35,
+            0.4,
+            0.3,
+            0.5,
+            0.5
+          ],
+          "threshold_details": {
+            "0": {
+              "threshold": 0.4,
+              "val_f1": 0.5
+            },
+            "1": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "2": {
+              "threshold": 0.3,
+              "val_f1": 0.5
+            },
+            "3": {
+              "threshold": 0.4,
+              "val_f1": 0.8
+            },
+            "4": {
+              "threshold": 0.3,
+              "val_f1": 0.5
+            },
+            "5": {
+              "threshold": 0.35,
+              "val_f1": 0.5
+            },
+            "6": {
+              "threshold": 0.4,
+              "val_f1": 0.6666666666666666
+            },
+            "7": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "8": {
+              "threshold": 0.35,
+              "val_f1": 0.4
+            },
+            "9": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "10": {
+              "threshold": 0.35,
+              "val_f1": 0.8
+            },
+            "11": {
+              "threshold": 0.4,
+              "val_f1": 0.2857142857142857
+            },
+            "12": {
+              "threshold": 0.3,
+              "val_f1": 0.6666666666666666
+            },
+            "13": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            },
+            "14": {
+              "threshold": 0.5,
+              "val_f1": null,
+              "note": "không có mẫu dương trong val"
+            }
+          },
+          "predictions": [
+            [
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              0,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              1,
+              0,
+              1,
+              0,
+              1,
+              1,
+              0,
+              0,
+              0
+            ]
+          ]
+        }
+      ],
+      "aggregate": {
+        "metrics.macro_f1": {
+          "mean": 0.2238688472021805,
+          "std": 0.014223576150126836,
+          "values": [
+            0.22760942760942762,
+            0.20488215488215486,
+            0.23911495911495909
+          ]
+        },
+        "metrics.micro_f1": {
+          "mean": 0.37823538451406113,
+          "std": 0.025905147356137772,
+          "values": [
+            0.3564356435643564,
+            0.36363636363636365,
+            0.4146341463414634
+          ]
+        },
+        "metrics.micro_precision": {
+          "mean": 0.2672119815668203,
+          "std": 0.026746821937128722,
+          "values": [
+            0.24,
+            0.25806451612903225,
+            0.30357142857142855
+          ]
+        },
+        "metrics.micro_recall": {
+          "mean": 0.6538461538461539,
+          "std": 0.03140371465106637,
+          "values": [
+            0.6923076923076923,
+            0.6153846153846154,
+            0.6538461538461539
+          ]
+        },
+        "metrics.exact_match": {
+          "mean": 0.0,
+          "std": 0.0,
+          "values": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "latency_ms_per_sample": {
+          "mean": 9.369449999970433,
+          "std": 0.21755916178517123,
+          "values": [
+            9.45516250021683,
+            9.070687499843189,
+            9.58249999985128
           ]
         }
       }
@@ -2091,6 +3537,39 @@
               "examples": []
             }
           }
+        },
+        "phobert": {
+          "total_errors": 0,
+          "groups": {
+            "phủ định": {
+              "count": 0,
+              "examples": []
+            },
+            "mỉa mai": {
+              "count": 0,
+              "examples": []
+            },
+            "vừa khen vừa chê": {
+              "count": 0,
+              "examples": []
+            },
+            "câu ngắn": {
+              "count": 0,
+              "examples": []
+            },
+            "không dấu": {
+              "count": 0,
+              "examples": []
+            },
+            "tiếng lóng": {
+              "count": 0,
+              "examples": []
+            },
+            "khác": {
+              "count": 0,
+              "examples": []
+            }
+          }
         }
       },
       "breakdown": {
@@ -2125,214 +3604,9 @@
             }
           },
           "by_source": {
-            "seed-demo:review:7": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:8": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:9": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:10": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:11": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:12": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:37": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:38": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:39": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:40": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:41": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:42": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:43": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:44": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:45": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:46": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:47": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:48": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:49": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:50": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:51": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:52": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:53": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:54": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:85": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:86": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:87": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:88": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:89": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:90": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:91": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:92": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:93": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:94": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:95": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:96": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:103": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:104": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:105": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:106": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:107": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:108": {
-              "correct": 1,
-              "total": 1,
+            "seed-demo (nhóm tự soạn)": {
+              "correct": 42,
+              "total": 42,
               "accuracy": 1.0
             }
           }
@@ -2368,214 +3642,47 @@
             }
           },
           "by_source": {
-            "seed-demo:review:7": {
-              "correct": 1,
-              "total": 1,
+            "seed-demo (nhóm tự soạn)": {
+              "correct": 42,
+              "total": 42,
+              "accuracy": 1.0
+            }
+          }
+        },
+        "phobert": {
+          "by_length": {
+            "ngắn (<=8 từ)": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            },
+            "trung bình (9-20 từ)": {
+              "correct": 5,
+              "total": 5,
               "accuracy": 1.0
             },
-            "seed-demo:review:8": {
-              "correct": 1,
-              "total": 1,
+            "dài (>20 từ)": {
+              "correct": 37,
+              "total": 37,
+              "accuracy": 1.0
+            }
+          },
+          "by_diacritics": {
+            "có dấu": {
+              "correct": 42,
+              "total": 42,
               "accuracy": 1.0
             },
-            "seed-demo:review:9": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:10": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:11": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:12": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:37": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:38": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:39": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:40": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:41": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:42": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:43": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:44": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:45": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:46": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:47": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:48": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:49": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:50": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:51": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:52": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:53": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:54": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:85": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:86": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:87": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:88": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:89": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:90": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:91": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:92": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:93": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:94": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:95": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:96": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:103": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:104": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:105": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:106": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:107": {
-              "correct": 1,
-              "total": 1,
-              "accuracy": 1.0
-            },
-            "seed-demo:review:108": {
-              "correct": 1,
-              "total": 1,
+            "không dấu": {
+              "correct": 0,
+              "total": 0,
+              "accuracy": null
+            }
+          },
+          "by_source": {
+            "seed-demo (nhóm tự soạn)": {
+              "correct": 42,
+              "total": 42,
               "accuracy": 1.0
             }
           }
@@ -2946,11 +4053,8 @@
     "baseline_sentiment": "ai/artifacts/baseline/sentiment.joblib",
     "baseline_tags": "ai/artifacts/baseline/tags.joblib",
     "baseline_sentiment_svm": "ai/artifacts/baseline/sentiment_svm.joblib",
-    "baseline_tags_svm": "ai/artifacts/baseline/tags_svm.joblib"
+    "baseline_tags_svm": "ai/artifacts/baseline/tags_svm.joblib",
+    "baseline_metadata": "ai/artifacts/baseline/METADATA.json"
   },
-  "origin": "synthetic",
-  "warning": "Kết quả chỉ để kiểm tra pipeline, không dùng làm kết quả báo cáo/đánh giá.",
-  "origin_counts": {
-    "synthetic": 284
-  }
+  "warning": "Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật."
 }

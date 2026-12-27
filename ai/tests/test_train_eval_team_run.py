@@ -278,3 +278,105 @@ def test_train_eval_khong_freeze_doc_dung_split_chinh_thuc_da_co(tmp_path: Path,
     assert metrics["data"]["places_train"] == 9
     assert metrics["data"]["places_val"] == 2
     assert metrics["data"]["places_test"] == 3
+
+
+def write_synthetic_data(data_dir: Path, place_count: int = 14) -> None:
+    places: list[dict[str, object]] = []
+    reviews: list[dict[str, object]] = []
+    labels = ["positive", "neutral", "negative"]
+    phrases = {
+        "positive": "rất đáng ghé thăm và nên quay lại",
+        "neutral": "bình thường, phù hợp dạo chơi ngắn",
+        "negative": "khá thất vọng vì đông và bẩn",
+    }
+    review_id = 0
+    for index in range(1, place_count + 1):
+        tags = "di-tich;pho-co" if index % 2 else "check-in;ngoai-troi"
+        places.append({
+            "id": str(index),
+            "name": f"Địa điểm tổng hợp thử nghiệm {index}",
+            "description": f"Mô tả tổng hợp của địa điểm thử nghiệm số {index} để huấn luyện thử.",
+            "tags": tags,
+            "source": f"seed-demo:place:{index}",
+            "license": "CC0-1.0",
+            "origin": "synthetic",
+        })
+        for offset in range(3):
+            review_id += 1
+            label = labels[(index + offset) % 3]
+            reviews.append({
+                "id": str(review_id),
+                "place_id": str(index),
+                "text": (
+                    f"Trải nghiệm tổng hợp {phrases[label]} tại địa điểm thử nghiệm số {index} "
+                    f"lần ghé thứ {offset + 1}"
+                ),
+                "label": label,
+                "source": f"seed-demo:review:{review_id}",
+                "license": "CC0-1.0",
+                "annotator": "synthetic-demo",
+                "origin": "synthetic",
+            })
+    write_csv(data_dir / "places.csv", PLACE_HEADER, places)
+    write_csv(data_dir / "reviews.csv", REVIEW_HEADER, reviews)
+
+
+def test_train_eval_chay_tren_synthetic_co_allow_synthetic_va_ghi_bao_cao_ky_thuat(
+    tmp_path: Path, monkeypatch, capfd
+):
+    import train_eval
+
+    data_dir = tmp_path / "data"
+    splits_dir = tmp_path / "splits"
+    reports_dir = tmp_path / "reports"
+    artifacts_dir = tmp_path / "artifacts"
+    sources = tmp_path / "SOURCES.md"
+    sources.write_text(
+        "# Nguồn dữ liệu\n\n## synthetic-demo\n- origin: synthetic\n- Giấy phép: CC0-1.0\n",
+        encoding="utf-8",
+    )
+    write_synthetic_data(data_dir)
+
+    monkeypatch.setattr(train_eval, "DATA_DIR", data_dir)
+    monkeypatch.setattr(train_eval, "SPLITS_DIR", splits_dir)
+    monkeypatch.setattr(train_eval, "REPORTS_DIR", reports_dir)
+    monkeypatch.setattr(train_eval, "ARTIFACTS_DIR", artifacts_dir)
+    monkeypatch.setenv("AI_MOCK", "0")
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "train_eval.py", "--no-phobert", "--allow-synthetic",
+            "--sources-file", str(sources),
+        ],
+    )
+
+    code = train_eval.main()
+    output = capfd.readouterr().out
+
+    assert code == 0
+    assert "origin=synthetic" in output
+    assert "báo cáo kỹ thuật" in output.lower()
+    assert "không được trình bày như dữ liệu người dùng thật" in output.lower()
+    assert not splits_dir.exists()
+
+    metrics = json.loads((reports_dir / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["origin"] == "synthetic"
+    assert metrics["data"]["places_train"] > 0
+    assert metrics["data"]["places_val"] > 0
+    assert metrics["data"]["places_test"] > 0
+    assert metrics["data"]["reviews_test"] > 0
+    assert "báo cáo kỹ thuật" in metrics["warning"].lower()
+    assert "không được trình bày như dữ liệu người dùng thật" in metrics["warning"].lower()
+
+    comparison = (reports_dir / "model_comparison.md").read_text(encoding="utf-8")
+    error_analysis = (reports_dir / "error_analysis.md").read_text(encoding="utf-8")
+    for text in (comparison, error_analysis):
+        assert "origin=synthetic" in text
+        assert "báo cáo kỹ thuật" in text.lower()
+        assert "không dùng làm kết quả báo cáo" not in text.lower()
+
+    metadata = json.loads((artifacts_dir / "baseline" / "METADATA.json").read_text(encoding="utf-8"))
+    assert metadata["origin"] == "synthetic"
+    assert "báo cáo kỹ thuật" in metadata["warning"].lower()
+    assert all(item["origin"] == "synthetic" for item in metadata["artifacts"].values())

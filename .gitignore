@@ -11,3 +11,6 @@ ai/data/team/
 ai/models/
 *.ckpt
 *.pt
+# Artifact PhoBERT sinh lại bằng scripts/train_eval.py, dung lượng lớn không commit
+ai/artifacts/phobert_sentiment/
+ai/artifacts/phobert_tags/

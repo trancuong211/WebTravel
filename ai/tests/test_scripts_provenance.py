@@ -84,6 +84,7 @@ def test_guard_synthetic_khong_co_co_thi_dung_va_bao_ro(capsys):
     message = str(excinfo.value)
     assert "origin=synthetic" in message
     assert "--allow-synthetic" in message
+    assert "báo cáo kỹ thuật" in message
     assert "places.csv" in message
     assert "DỪNG" in message
 
@@ -99,6 +100,8 @@ def test_guard_synthetic_co_co_thi_cho_qua_va_canh_bao(capsys):
     output = capsys.readouterr().out
     assert "origin=synthetic" in output
     assert "--allow-synthetic" in output
+    assert "báo cáo kỹ thuật" in output
+    assert "không được trình bày như dữ liệu người dùng thật" in output
 
 
 def test_guard_du_lieu_team_va_public_khong_bi_chan():
@@ -162,8 +165,8 @@ def run_prepare(monkeypatch, data_dir: Path, out_dir: Path, extra: list[str] | N
 
 
 def test_prepare_data_giu_origin_va_ghi_ngay_tao(tmp_path: Path, monkeypatch, capsys):
-    # Quy tắc mới: val/test chỉ chứa origin=team; dữ liệu synthetic chỉ vào train
-    # và val/test rỗng thì prepare_data dừng (xem test_split_rules.py).
+    # Val/test chỉ chứa origin=team khi có team, hoặc origin=synthetic khi không có
+    # team; public luôn chỉ vào train (xem test_split_rules.py).
     data_dir = tmp_path / "data"
     out_dir = tmp_path / "splits"
     write_csv(
@@ -460,6 +463,8 @@ def test_import_scores_co_allow_synthetic_ghi_bao_cao_co_provenance(tmp_path: Pa
     report_md = (reports_dir / "ablation.md").read_text(encoding="utf-8")
     assert "origin=synthetic" in report_md
     assert "Ngày tạo" in report_md or "ngày tạo" in report_md
+    assert "báo cáo kỹ thuật" in report_md
+    assert "không được trình bày như dữ liệu người dùng thật" in report_md
     assert report_md.count("Nguồn dữ liệu:") >= 2
 
     output = capsys.readouterr().out
@@ -590,6 +595,8 @@ def test_ablation_eval_co_allow_synthetic_xuat_du_origin_va_ngay_tao(tmp_path: P
     report_md = (reports_dir / "ablation.md").read_text(encoding="utf-8")
     assert "origin=synthetic" in report_md
     assert "Ngày tạo" in report_md or "ngày tạo" in report_md
+    assert "báo cáo kỹ thuật" in report_md
+    assert "không được trình bày như dữ liệu người dùng thật" in report_md
     output = capsys.readouterr().out
     assert "origin=synthetic" in output
     assert "Ngày tạo" in output or "ngày tạo" in output
@@ -731,7 +738,8 @@ def test_train_eval_metadata_va_builder_bao_cao_co_provenance_va_canh_bao():
     comparison = train_eval.build_model_comparison_markdown(summary)
     assert "origin=synthetic" in comparison
     assert "Ngày tạo" in comparison or "ngày tạo" in comparison
-    assert "không dùng làm kết quả báo cáo" in comparison
+    assert "báo cáo kỹ thuật" in comparison
+    assert "không được trình bày như dữ liệu người dùng thật" in comparison
     assert comparison.count("Nguồn dữ liệu:") >= 2
 
     error_report = {
@@ -741,7 +749,8 @@ def test_train_eval_metadata_va_builder_bao_cao_co_provenance_va_canh_bao():
     error_md = train_eval.build_error_analysis_markdown(summary, error_report)
     assert "origin=synthetic" in error_md
     assert "Ngày tạo" in error_md or "ngày tạo" in error_md
-    assert "không dùng làm kết quả báo cáo" in error_md
+    assert "báo cáo kỹ thuật" in error_md
+    assert "không được trình bày như dữ liệu người dùng thật" in error_md
 
     metadata = train_eval.build_artifact_metadata(
         summary,

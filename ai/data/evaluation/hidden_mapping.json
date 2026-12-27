@@ -1,6 +1,10 @@
 {
-  "generated_at": "2026-12-20T11:54:40.740029+00:00",
-  "dataset_note": "Dữ liệu demo tổng hợp (ai/data/places.csv, reviews.csv, queries.csv).",
+  "generated_at": "2026-12-27T12:30:12.736088+00:00",
+  "origin": "synthetic",
+  "origin_counts": {
+    "synthetic": 344
+  },
+  "dataset_note": "Dữ liệu demo tổng hợp (origin=synthetic) (ai/data/places.csv, reviews.csv, queries.csv); chỉ dùng cho train, validation/test và báo cáo kỹ thuật, không phải dữ liệu người dùng thật và không được trình bày như kết quả chính thức trên người dùng thật.",
   "embedding_model": "intfloat/multilingual-e5-base",
   "top_k": 10,
   "shuffle_seed": 42,
@@ -5289,9 +5293,5 @@
       }
     }
   },
-  "origin": "synthetic",
-  "origin_counts": {
-    "synthetic": 344
-  },
-  "warning": "Kết quả chỉ để kiểm tra pipeline, không dùng làm kết quả báo cáo/đánh giá."
+  "warning": "Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật."
 }

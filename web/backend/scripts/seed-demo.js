@@ -22,6 +22,14 @@ function loadDemo() {
   return data;
 }
 
+function needsDemoPriceUpdate(existing, demoPlace) {
+  if (!existing || !demoPlace) return false;
+  if (existing.price_min !== null || existing.price_max !== null) return false;
+  const hasDemoMin = demoPlace.price_min !== null && demoPlace.price_min !== undefined;
+  const hasDemoMax = demoPlace.price_max !== null && demoPlace.price_max !== undefined;
+  return hasDemoMin && hasDemoMax;
+}
+
 async function ensureUsers(client, users) {
   const ids = new Map();
   for (const user of users) {
@@ -54,6 +62,7 @@ async function main() {
   const pool = getPool();
   const client = await pool.connect();
   let createdPlaces = 0;
+  let updatedPrices = 0;
   let createdReviews = 0;
   const placeIdByDemoId = new Map();
   let tagRows;
@@ -75,9 +84,20 @@ async function main() {
     tagRows = tags.rows;
 
     for (const place of demo.places) {
-      const existing = await client.query('SELECT id FROM places WHERE source = $1', [place.source]);
+      const existing = await client.query(
+        'SELECT id, price_min, price_max FROM places WHERE source = $1',
+        [place.source],
+      );
       if (existing.rows[0]) {
-        placeIdByDemoId.set(place.id, existing.rows[0].id);
+        const existingPlace = existing.rows[0];
+        placeIdByDemoId.set(place.id, existingPlace.id);
+        if (needsDemoPriceUpdate(existingPlace, place)) {
+          await client.query(
+            'UPDATE places SET price_min = $2, price_max = $3 WHERE id = $1',
+            [existingPlace.id, place.price_min, place.price_max],
+          );
+          updatedPrices += 1;
+        }
         continue;
       }
 
@@ -165,15 +185,20 @@ async function main() {
   }
 
   console.log(
-    `seed:demo hoàn tất: ${createdPlaces} địa điểm mới, ${createdReviews} đánh giá mới, `
+    `seed:demo hoàn tất: ${createdPlaces} địa điểm mới, ${updatedPrices} địa điểm cập nhật giá, `
+    + `${createdReviews} đánh giá mới, `
     + `${embedded} embedding mới${embedSkipped ? `, ${embedSkipped} bỏ qua vì AI không sẵn sàng` : ''}.`,
   );
   console.log(`Tài khoản demo: ${demo.users.map((user) => user.email).join(', ')} (mật khẩu: DEMO_PASSWORD).`);
   await closePool();
 }
 
-main().catch(async (error) => {
-  console.error('seed:demo lỗi:', error.message);
-  try { await closePool(); } catch { /* ignore */ }
-  process.exit(1);
-});
+if (require.main === module) {
+  main().catch(async (error) => {
+    console.error('seed:demo lỗi:', error.message);
+    try { await closePool(); } catch { /* ignore */ }
+    process.exit(1);
+  });
+}
+
+module.exports = { needsDemoPriceUpdate };

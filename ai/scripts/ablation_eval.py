@@ -338,7 +338,13 @@ def stable_seed(query_id: str) -> int:
 
 def dataset_note_for(origin: str) -> str:
     if origin in ("synthetic", "mixed"):
-        return "Dữ liệu demo tổng hợp (ai/data/places.csv, reviews.csv, queries.csv)."
+        return (
+            f"{provenance.dataset_label(origin)} "
+            "(ai/data/places.csv, reviews.csv, queries.csv); "
+            "chỉ dùng cho train, validation/test và báo cáo kỹ thuật, "
+            "không phải dữ liệu người dùng thật và không được trình bày như "
+            "kết quả chính thức trên người dùng thật."
+        )
     return (
         f"{provenance.dataset_label(origin)} "
         "(ai/data/places.csv, reviews.csv, queries.csv)."

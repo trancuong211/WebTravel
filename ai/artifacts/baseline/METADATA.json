@@ -1,74 +1,79 @@
 {
+  "generated_at": "2026-12-27T12:19:36.328583+00:00",
   "origin": "synthetic",
-  "created_at": "2026-12-19",
-  "source_data": [
-    "ai/data/splits/places_train.csv",
-    "ai/data/splits/reviews_train.csv",
-    "ai/data/splits/places_val.csv",
-    "ai/data/splits/reviews_val.csv",
-    "ai/data/splits/places_test.csv",
-    "ai/data/splits/reviews_test.csv"
-  ],
-  "warning": "Kết quả chỉ để kiểm tra pipeline, không dùng làm kết quả báo cáo/đánh giá.",
-  "artifacts": {
-    "sentiment.joblib": {
-      "trained_at": "2026-12-19T14:00:32.378587+00:00",
-      "train_rows": {
-        "places": 30,
-        "reviews": 168
-      },
-      "test_rows": {
-        "places": 8,
-        "reviews": 42
-      },
-      "dataset_note": "Dữ liệu demo tổng hợp (seed-demo:*, synthetic-demo), không phải dữ liệu người dùng thật.",
-      "seed": 42,
-      "algorithm": "logistic_regression"
-    },
-    "sentiment_svm.joblib": {
-      "trained_at": "2026-12-19T14:00:32.378587+00:00",
-      "train_rows": {
-        "places": 30,
-        "reviews": 168
-      },
-      "test_rows": {
-        "places": 8,
-        "reviews": 42
-      },
-      "dataset_note": "Dữ liệu demo tổng hợp (seed-demo:*, synthetic-demo), không phải dữ liệu người dùng thật.",
-      "seed": 42,
-      "algorithm": "linear_svm"
-    },
-    "tags.joblib": {
-      "trained_at": "2026-12-19T14:00:32.378587+00:00",
-      "train_rows": {
-        "places": 30,
-        "reviews": 168
-      },
-      "test_rows": {
-        "places": 8,
-        "reviews": 42
-      },
-      "dataset_note": "Dữ liệu demo tổng hợp (seed-demo:*, synthetic-demo), không phải dữ liệu người dùng thật.",
-      "seed": 42,
-      "algorithm": "logistic_regression"
-    },
-    "tags_svm.joblib": {
-      "trained_at": "2026-12-19T14:00:32.378587+00:00",
-      "train_rows": {
-        "places": 30,
-        "reviews": 168
-      },
-      "test_rows": {
-        "places": 8,
-        "reviews": 42
-      },
-      "dataset_note": "Dữ liệu demo tổng hợp (seed-demo:*, synthetic-demo), không phải dữ liệu người dùng thật.",
-      "seed": 42,
-      "algorithm": "linear_svm"
-    }
-  },
   "origin_counts": {
     "synthetic": 284
-  }
+  },
+  "dataset_note": "Dữ liệu demo tổng hợp (origin=synthetic) (seed-demo:*, synthetic-demo); chỉ dùng cho train, validation/test và báo cáo kỹ thuật, không phải dữ liệu người dùng thật và không được trình bày như kết quả chính thức trên người dùng thật.",
+  "artifacts": {
+    "sentiment.joblib": {
+      "algorithm": "logistic_regression",
+      "origin": "synthetic",
+      "origin_counts": {
+        "synthetic": 284
+      },
+      "generated_at": "2026-12-27T12:19:36.328583+00:00",
+      "train_rows": {
+        "places": 30,
+        "reviews": 168
+      },
+      "test_rows": {
+        "places": 8,
+        "reviews": 42
+      },
+      "warning": "Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật."
+    },
+    "tags.joblib": {
+      "algorithm": "logistic_regression",
+      "origin": "synthetic",
+      "origin_counts": {
+        "synthetic": 284
+      },
+      "generated_at": "2026-12-27T12:19:36.328583+00:00",
+      "train_rows": {
+        "places": 30,
+        "reviews": 168
+      },
+      "test_rows": {
+        "places": 8,
+        "reviews": 42
+      },
+      "warning": "Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật."
+    },
+    "sentiment_svm.joblib": {
+      "algorithm": "linear_svm",
+      "origin": "synthetic",
+      "origin_counts": {
+        "synthetic": 284
+      },
+      "generated_at": "2026-12-27T12:19:36.328583+00:00",
+      "train_rows": {
+        "places": 30,
+        "reviews": 168
+      },
+      "test_rows": {
+        "places": 8,
+        "reviews": 42
+      },
+      "warning": "Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật."
+    },
+    "tags_svm.joblib": {
+      "algorithm": "linear_svm",
+      "origin": "synthetic",
+      "origin_counts": {
+        "synthetic": 284
+      },
+      "generated_at": "2026-12-27T12:19:36.328583+00:00",
+      "train_rows": {
+        "places": 30,
+        "reviews": 168
+      },
+      "test_rows": {
+        "places": 8,
+        "reviews": 42
+      },
+      "warning": "Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật."
+    }
+  },
+  "warning": "Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật."
 }

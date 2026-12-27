@@ -39,8 +39,16 @@ def test_ablation_report_theo_origin_team_va_synthetic(tmp_path: Path):
     team_note = ablation_eval.dataset_note_for("team")
     assert "team" in team_note
     assert "demo tổng hợp" not in team_note
-    assert "tổng hợp" in ablation_eval.dataset_note_for("synthetic")
-    assert "tổng hợp" in ablation_eval.dataset_note_for("mixed")
+    synthetic_note = ablation_eval.dataset_note_for("synthetic")
+    assert "origin=synthetic" in synthetic_note
+    assert "tổng hợp" in synthetic_note
+    assert "báo cáo kỹ thuật" in synthetic_note
+    assert "không phải dữ liệu người dùng thật" in synthetic_note
+    mixed_note = ablation_eval.dataset_note_for("mixed")
+    assert "origin=mixed" in mixed_note
+    assert "tổng hợp" in mixed_note
+    assert "báo cáo kỹ thuật" in mixed_note
+    assert "không phải dữ liệu người dùng thật" in mixed_note
 
     team_dir = tmp_path / "team"
     ablation_eval.write_pending_report(
@@ -65,7 +73,8 @@ def test_ablation_report_theo_origin_team_va_synthetic(tmp_path: Path):
     synthetic_md = (synthetic_dir / "ablation.md").read_text(encoding="utf-8")
     assert "origin=synthetic" in synthetic_md
     assert "tổng hợp" in synthetic_md.lower()
-    assert "không dùng làm kết quả báo cáo" in synthetic_md
+    assert "báo cáo kỹ thuật" in synthetic_md
+    assert "không được trình bày như dữ liệu người dùng thật" in synthetic_md
 
 
 def make_train_summary(origin: str) -> dict:
@@ -102,6 +111,18 @@ def make_empty_error_report() -> dict:
 def test_train_eval_report_theo_origin_team_va_synthetic():
     import train_eval
 
+    team_note = train_eval.dataset_note_for("team")
+    assert "team" in team_note
+    assert "demo tổng hợp" not in team_note.lower()
+    synthetic_note = train_eval.dataset_note_for("synthetic")
+    assert "origin=synthetic" in synthetic_note
+    assert "báo cáo kỹ thuật" in synthetic_note
+    assert "không phải dữ liệu người dùng thật" in synthetic_note
+    mixed_note = train_eval.dataset_note_for("mixed")
+    assert "origin=mixed" in mixed_note
+    assert "báo cáo kỹ thuật" in mixed_note
+    assert "không phải dữ liệu người dùng thật" in mixed_note
+
     team_summary = make_train_summary("team")
     team_comparison = train_eval.build_model_comparison_markdown(team_summary)
     assert "origin=team" in team_comparison
@@ -115,19 +136,21 @@ def test_train_eval_report_theo_origin_team_va_synthetic():
     assert "demo tổng hợp" not in team_error.lower()
     assert "dữ liệu tổng hợp" not in team_error.lower()
     assert "nhãn tổng hợp" not in team_error.lower()
-    assert "không dùng làm kết quả báo cáo" not in team_error
+    assert "báo cáo kỹ thuật" not in team_error.lower()
 
     synthetic_summary = make_train_summary("synthetic")
     synthetic_comparison = train_eval.build_model_comparison_markdown(synthetic_summary)
     assert "origin=synthetic" in synthetic_comparison
-    assert "không dùng làm kết quả báo cáo" in synthetic_comparison
+    assert "báo cáo kỹ thuật" in synthetic_comparison
+    assert "không được trình bày như dữ liệu người dùng thật" in synthetic_comparison
     assert "tổng hợp" in synthetic_comparison.lower()
 
     synthetic_error = train_eval.build_error_analysis_markdown(
         synthetic_summary, make_empty_error_report()
     )
     assert "origin=synthetic" in synthetic_error
-    assert "không dùng làm kết quả báo cáo" in synthetic_error
+    assert "báo cáo kỹ thuật" in synthetic_error
+    assert "không được trình bày như dữ liệu người dùng thật" in synthetic_error
     assert "tổng hợp" in synthetic_error.lower()
 
 
@@ -140,4 +163,13 @@ def test_import_scores_scope_note_theo_origin():
     assert "tổng hợp" not in team_note.lower()
 
     synthetic_note = import_scores.data_scope_note("synthetic", 60)
+    assert "origin=synthetic" in synthetic_note
     assert "demo tổng hợp" in synthetic_note.lower()
+    assert "báo cáo kỹ thuật" in synthetic_note
+    assert "không được trình bày như dữ liệu người dùng thật" in synthetic_note
+
+    mixed_note = import_scores.data_scope_note("mixed", 60)
+    assert "origin=mixed" in mixed_note
+    assert "tổng hợp" in mixed_note.lower()
+    assert "báo cáo kỹ thuật" in mixed_note
+    assert "không được trình bày như dữ liệu người dùng thật" in mixed_note
