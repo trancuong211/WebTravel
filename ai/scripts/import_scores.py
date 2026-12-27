@@ -97,9 +97,12 @@ def dcg(gains: list[float]) -> float:
 def data_scope_note(origin: str, query_count: int) -> str:
     if origin in ("synthetic", "mixed"):
         return (
-            "**Phạm vi dữ liệu:** kết quả trên bộ dữ liệu demo tổng hợp "
-            f"({query_count} truy vấn trong `ai/data/queries.csv`) do hai người chấm thủ công; "
-            "không đại diện cho người dùng thật và không được trích như đánh giá trên dữ liệu sản xuất."
+            f"**Phạm vi dữ liệu:** kết quả trên bộ dữ liệu tổng hợp "
+            f"({provenance.dataset_label(origin)}) với {query_count} truy vấn trong "
+            "`ai/data/queries.csv` do hai người chấm thủ công; "
+            "chỉ dùng cho train, validation/test và báo cáo kỹ thuật; "
+            "không đại diện cho người dùng thật và không được trình bày như "
+            "dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật."
         )
     return (
         f"**Phạm vi dữ liệu:** kết quả trên bộ dữ liệu {provenance.dataset_label(origin).lower()} "

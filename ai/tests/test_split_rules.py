@@ -1,4 +1,5 @@
-"""Test quy tắc chia tập: val/test chỉ chứa team, lọc ID cũ, không rò rỉ theo địa điểm.
+"""Test quy tắc chia tập: val/test chỉ chứa team hoặc synthetic (khi không có team),
+lọc ID cũ, không rò rỉ theo địa điểm.
 
 Các test dùng thư mục tạm; không ghi đè dữ liệu thật trong `ai/data/`.
 """
@@ -139,6 +140,47 @@ def test_team_chia_70_15_15_va_test_chi_team(tmp_path: Path, monkeypatch):
     assert report["origin_counts"] == {"team": 40}
     assert report["test_origins"] == ["team"]
     assert "generated_at" in report
+
+
+def test_synthetic_khong_co_team_duoc_chia_70_15_15(tmp_path: Path, monkeypatch):
+    data_dir = tmp_path / "data"
+    out_dir = tmp_path / "splits"
+    places = [make_place(index, origin="synthetic") for index in range(1, 21)]
+    reviews = [
+        make_review(index, str(index), origin="synthetic")
+        for index in range(1, 21)
+    ]
+    write_standard_data(data_dir, places, reviews)
+
+    assert run_prepare(monkeypatch, data_dir, out_dir, write_sources(tmp_path)) == 0
+
+    splits = read_all_split_ids(out_dir)
+    assert {name: len(ids) for name, ids in splits.items()} == {"train": 14, "val": 3, "test": 3}
+    sets = {name: set(ids) for name, ids in splits.items()}
+    assert not (sets["train"] & sets["val"])
+    assert not (sets["train"] & sets["test"])
+    assert not (sets["val"] & sets["test"])
+    assert sets["train"] | sets["val"] | sets["test"] == {str(i) for i in range(1, 21)}
+
+    place_split = {pid: split for split, ids in splits.items() for pid in ids}
+    for split in ("train", "val", "test"):
+        place_rows = read_csv(out_dir / f"places_{split}.csv")
+        review_rows = read_csv(out_dir / f"reviews_{split}.csv")
+        assert place_rows and review_rows
+        assert all(row["origin"] == "synthetic" for row in place_rows)
+        assert all(row["origin"] == "synthetic" for row in review_rows)
+        split_place_ids = {row["id"] for row in place_rows}
+        assert all(review["place_id"] in split_place_ids for review in review_rows)
+        assert all(place_split[review["place_id"]] == split for review in review_rows)
+
+    report = json.loads((out_dir / "split_report.json").read_text(encoding="utf-8"))
+    assert report["origin"] == "synthetic"
+    assert report["origin_counts"] == {"synthetic": 40}
+    assert report["test_origins"] == ["synthetic"]
+    meta = json.loads((out_dir / "split_ids.meta.json").read_text(encoding="utf-8"))
+    assert meta["origin"] == "synthetic"
+    assert meta["test_origins"] == ["synthetic"]
+    assert "generated_at" in report and "generated_at" in meta
 
 
 def test_khong_ro_ri_review_theo_dia_diem(tmp_path: Path, monkeypatch):
@@ -288,13 +330,13 @@ def test_split_cu_toan_synthetic_khong_khoa_split_team(tmp_path: Path, monkeypat
 def test_dung_ro_rang_khi_val_hoac_test_rong(tmp_path: Path, monkeypatch, capsys):
     sources = write_sources(tmp_path)
 
-    # Toàn bộ synthetic: không có team nên val/test rỗng.
-    data_dir = tmp_path / "data-synthetic"
-    out_dir = tmp_path / "splits-synthetic"
+    # Chỉ có public: không có team lẫn synthetic nên val/test rỗng.
+    data_dir = tmp_path / "data-public"
+    out_dir = tmp_path / "splits-public"
     write_standard_data(
         data_dir,
-        [make_place(index, origin="synthetic") for index in range(1, 6)],
-        [make_review(index, str(index), origin="synthetic") for index in range(1, 6)],
+        [make_place(index, origin="public") for index in range(1, 6)],
+        [make_review(index, str(index), origin="public") for index in range(1, 6)],
     )
     assert run_prepare(monkeypatch, data_dir, out_dir, sources) == 2
     output = capsys.readouterr().out
@@ -302,7 +344,7 @@ def test_dung_ro_rang_khi_val_hoac_test_rong(tmp_path: Path, monkeypatch, capsys
     assert not (out_dir / "split_ids.json").exists()
     assert list(out_dir.glob("*.csv")) == []
 
-    # Một địa điểm team: không thể có đủ val và test.
+    # Một địa điểm team (dù có thêm synthetic): không thể có đủ val và test team.
     data_dir = tmp_path / "data-one-team"
     out_dir = tmp_path / "splits-one-team"
     write_standard_data(
@@ -487,8 +529,8 @@ def test_prepare_freeze_khong_ghi_khi_val_test_rong(tmp_path: Path, monkeypatch,
     sources = write_sources(tmp_path)
     write_standard_data(
         data_dir,
-        [make_place(index, origin="synthetic") for index in range(1, 6)],
-        [make_review(index, str(index), origin="synthetic") for index in range(1, 6)],
+        [make_place(index, origin="public") for index in range(1, 6)],
+        [make_review(index, str(index), origin="public") for index in range(1, 6)],
     )
     official_dir.mkdir(parents=True)
     sentinel = official_dir / "keep.txt"
@@ -564,6 +606,78 @@ def test_freeze_lai_giu_nguyen_val_test_cap_nhat_chi_train(tmp_path: Path, monke
     assert meta["frozen"] is True
 
 
+def test_synthetic_freeze_lai_giu_nguyen_val_test_cap_nhat_chi_train(tmp_path: Path, monkeypatch):
+    data_dir = tmp_path / "data"
+    out_dir = tmp_path / "splits"
+    sources = write_sources(tmp_path)
+    places = [make_place(index, origin="synthetic") for index in range(1, 21)]
+    reviews = [make_review(index, str(index), origin="synthetic") for index in range(1, 21)]
+    write_standard_data(data_dir, places, reviews)
+
+    assert run_prepare(monkeypatch, data_dir, out_dir, sources, ["--freeze"]) == 0
+    splits_before = read_all_split_ids(out_dir)
+    val_text_before = {
+        name: (out_dir / name).read_text(encoding="utf-8")
+        for name in ("places_val.csv", "reviews_val.csv", "places_test.csv", "reviews_test.csv")
+    }
+    test_place_id = splits_before["test"][0]
+    val_place_id = splits_before["val"][0]
+
+    places.append(make_place(21, origin="synthetic"))
+    reviews.append(make_review(2100, "21", origin="synthetic"))
+    reviews.append(make_review(
+        2000, test_place_id, origin="synthetic", text="Review mới cho địa điểm test synthetic đã freeze",
+    ))
+    reviews.append(make_review(
+        2001, val_place_id, origin="synthetic", text="Review mới cho địa điểm val synthetic đã freeze",
+    ))
+    write_standard_data(data_dir, places, reviews)
+
+    assert run_prepare(monkeypatch, data_dir, out_dir, sources, ["--freeze"]) == 0
+    splits_after = read_all_split_ids(out_dir)
+
+    assert splits_after["val"] == splits_before["val"]
+    assert splits_after["test"] == splits_before["test"]
+    assert "21" in splits_after["train"]
+    assert "21" not in splits_after["val"] and "21" not in splits_after["test"]
+    for name, before_text in val_text_before.items():
+        assert (out_dir / name).read_text(encoding="utf-8") == before_text
+
+    reviews_train = read_csv(out_dir / "reviews_train.csv")
+    all_review_ids = {
+        row["id"]
+        for split in ("train", "val", "test")
+        for row in read_csv(out_dir / f"reviews_{split}.csv")
+    }
+    assert any(row["id"] == "2100" and row["place_id"] == "21" for row in reviews_train)
+    assert "2000" not in all_review_ids and "2001" not in all_review_ids
+    report = json.loads((out_dir / "split_report.json").read_text(encoding="utf-8"))
+    assert any("freeze" in issue for issue in report["issues"])
+    assert report["test_origins"] == ["synthetic"]
+    meta = json.loads((out_dir / "split_ids.meta.json").read_text(encoding="utf-8"))
+    assert meta["frozen"] is True and meta["origin"] == "synthetic"
+
+
+def test_official_split_ready_chap_nhan_split_synthetic_da_freeze(tmp_path: Path, monkeypatch):
+    import train_eval
+
+    data_dir = tmp_path / "data"
+    splits_dir = tmp_path / "splits"
+    places = [make_place(index, origin="synthetic") for index in range(1, 21)]
+    reviews = [make_review(index, str(index), origin="synthetic") for index in range(1, 21)]
+    write_standard_data(data_dir, places, reviews)
+
+    assert run_prepare(monkeypatch, data_dir, splits_dir, write_sources(tmp_path), ["--freeze"]) == 0
+    assert train_eval.official_split_ready(splits_dir) is True
+
+    # Nếu trộn origin trong val/test thì không được coi là split chính thức.
+    test_path = splits_dir / "places_test.csv"
+    rows = read_csv(test_path)
+    rows[0]["origin"] = "public"
+    write_csv(test_path, PLACE_HEADER + ["created_at"], rows)
+    assert train_eval.official_split_ready(splits_dir) is False
+
+
 def test_train_eval_load_splits_giu_review_public_khong_place_id(tmp_path: Path, monkeypatch):
     import train_eval
 
@@ -588,8 +702,8 @@ def test_train_eval_dung_ro_khi_prepare_that_bai(tmp_path: Path, monkeypatch, ca
     import train_eval
 
     data_dir = tmp_path / "data"
-    places = [make_place(index, origin="synthetic") for index in range(1, 6)]
-    reviews = [make_review(index, str(index), origin="synthetic") for index in range(1, 6)]
+    places = [make_place(index, origin="public") for index in range(1, 6)]
+    reviews = [make_review(index, str(index), origin="public") for index in range(1, 6)]
     write_standard_data(data_dir, places, reviews)
     monkeypatch.setattr(train_eval, "DATA_DIR", data_dir)
     monkeypatch.setattr(train_eval, "SPLITS_DIR", tmp_path / "splits")

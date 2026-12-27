@@ -8,17 +8,17 @@
 - `origin` nhận một trong ba giá trị: `team` (nhóm tự thu), `public` (bộ công khai), `synthetic` (tổng hợp).
 
 ### Nguồn dữ liệu, theo thứ tự ưu tiên
-1. **Nhóm tự thu (nguồn chính, và là toàn bộ tập test).** Đánh giá về địa điểm Hà Nội, thu qua biểu mẫu có lời đồng ý sử dụng, không thu thông tin cá nhân. Chủ động thu thêm đánh giá trung tính và tiêu cực; mỗi lớp nên chiếm tối thiểu 20%. Mục tiêu đề xuất: 1.000–2.000 đánh giá. Nhóm thống nhất lại con số này với giảng viên.
+1. **Nhóm tự thu (nguồn chính, và là toàn bộ tập test chính thức trên người dùng thật).** Đánh giá về địa điểm Hà Nội, thu qua biểu mẫu có lời đồng ý sử dụng, không thu thông tin cá nhân. Chủ động thu thêm đánh giá trung tính và tiêu cực; mỗi lớp nên chiếm tối thiểu 20%. Mục tiêu đề xuất: 1.000–2.000 đánh giá. Nhóm thống nhất lại con số này với giảng viên.
 2. **Bộ công khai bổ trợ (tùy chọn).**
    - UIT-VSFC (phản hồi sinh viên, lệch miền): giấy phép trên Hugging Face ghi là chưa rõ. Chỉ dùng nội bộ cho nghiên cứu, ghi nguyên "unknown" vào `license`, không đăng lại.
    - VLSP 2018 ABSA (nhà hàng, khách sạn): chỉ dùng sau khi nhóm đã ký VLSP Corpus User Agreement. Điều khoản: chỉ nghiên cứu, không dùng trong hệ thống thương mại, không phân phối lại kể cả bản đã chỉnh sửa, công trình công bố phải trích dẫn VLSP.
    - Dữ liệu công khai chỉ đưa vào tập train. Phần còn lại dùng làm phép thử chuyển miền riêng (xem `docs/evaluation.md`).
-3. **Dữ liệu tổng hợp.** Chỉ để kiểm tra code chạy được.
+3. **Dữ liệu tổng hợp (gồm đánh giá tự tạo).** Được phép dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ `origin=synthetic`, nguồn tạo và ngày tạo, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật.
 
 ### Quy tắc
 - Mỗi nguồn có một mục trong `ai/data/SOURCES.md` gồm: tên, nơi tải, ngày tải, người tải, điều khoản chép nguyên văn, cách trích dẫn. Chưa có mục thì không nạp dữ liệu.
 - Dữ liệu có điều khoản hạn chế (VLSP, VSFC) nằm trong `data/raw/` và các file dẫn xuất, không commit, không đưa vào `seed:demo`, không gửi lên dịch vụ bên ngoài (gồm agent đám mây, Colab) khi nhóm chưa xác nhận điều khoản cho phép.
-- Dữ liệu tổng hợp: script huấn luyện và đánh giá phải in cảnh báo rõ ràng và dừng nếu gặp `origin=synthetic`, trừ khi có cờ `--allow-synthetic`. Kết quả từ dữ liệu tổng hợp không được đưa vào báo cáo.
+- Dữ liệu tổng hợp: script huấn luyện và đánh giá phải in cảnh báo rõ ràng và dừng nếu gặp `origin=synthetic`, trừ khi có cờ `--allow-synthetic`. Được phép dùng cho train, validation/test và báo cáo kỹ thuật; báo cáo phải ghi rõ `origin=synthetic`, nguồn tạo và ngày tạo, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật.
 - Mọi file dữ liệu, bảng số liệu và báo cáo ghi rõ nguồn dữ liệu (`origin`) và ngày tạo.
 - Không cào dịch vụ cấm thu thập (ví dụ Google Maps). Xóa thông tin cá nhân.
 
@@ -28,7 +28,7 @@
 
 ### Gán nhãn và chia tập
 - Gán thử 200 mẫu bằng hai người độc lập, Cohen's kappa ≥ 0,7 mới gán đại trà. Dưới 0,7 thì họp, sửa hướng dẫn rồi gán lại một lô mới.
-- Dữ liệu `team`: chia 70/15/15, seed 42, cùng một địa điểm nằm trong cùng một tập. Dữ liệu `public` không có `place_id`, để trống, chỉ vào train. Lưu danh sách id từng tập; không đổi tập test.
+- Dữ liệu `team`: chia 70/15/15, seed 42, cùng một địa điểm nằm trong cùng một tập. Dữ liệu `public` không có `place_id`, để trống, chỉ vào train. Dữ liệu tổng hợp (`synthetic`) được phép chia train/validation/test riêng cho báo cáo kỹ thuật: nếu không có `team`, `synthetic` được chia 70/15/15 (seed 42) theo địa điểm; nếu có `team`, `val`/`test` chỉ chứa `team` còn `synthetic` chỉ vào `train` để không trộn vào tập test chính thức trên người dùng thật. Lưu danh sách id từng tập; không đổi tập test đã chốt.
 
 ## Phân loại
 - Cơ sở: TF-IDF + Logistic Regression và SVM (One-vs-Rest cho thẻ).

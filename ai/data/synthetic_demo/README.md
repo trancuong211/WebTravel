@@ -1,7 +1,7 @@
-# B?n sao l?u d? li?u demo t?ng h?p
+# Bản sao lưu dữ liệu demo tổng hợp
 
-- Ng?y sao l?u: 2026-12-21 (UTC)
-- Ngu?n g?c: `origin=synthetic` (d? li?u demo t?ng h?p do nh?m t? so?n, kh?ng ph?i d? li?u ng??i d?ng th?t)
-- L? do: gi? b?n ??y ?? tr??c khi thay `ai/data/places.csv`, `reviews.csv`, `queries.csv` b?ng d? li?u nh?m t? thu (`origin=team`).
-- G?m: `places.csv`, `reviews.csv`, `queries.csv`, `annotation/reviews_to_label.csv`, `splits/` (split c? th?i k? c?n d?ng d? li?u t?ng h?p), `api-demo.json` (b?n sao `web/backend/data/demo.json`).
-- L?u ?: d? li?u t?ng h?p ch? ?? ki?m tra pipeline, kh?ng d?ng l?m k?t qu? b?o c?o/??nh gi?.
+- Ngày sao lưu: 2026-12-21 (UTC)
+- Nguồn gốc: `origin=synthetic` (dữ liệu demo tổng hợp do nhóm tự soạn, không phải dữ liệu người dùng thật)
+- Lý do: giữ bản sao lưu trước khi thay `ai/data/places.csv`, `reviews.csv`, `queries.csv` bằng dữ liệu nhóm tự thu (`origin=team`).
+- Gồm: `places.csv`, `reviews.csv`, `queries.csv`, `annotation/reviews_to_label.csv`, `splits/` (bản split cũ của dữ liệu tổng hợp), `api-demo.json` (bản sao `web/backend/data/demo.json`).
+- Lưu ý: Dữ liệu tổng hợp được phép dùng cho train, validation/test và báo cáo kỹ thuật; báo cáo phải ghi rõ nguồn synthetic và ngày tạo, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật. Các script huấn luyện/đánh giá vẫn yêu cầu `--allow-synthetic` khi gặp dữ liệu này.

@@ -21,7 +21,7 @@ Mỗi nguồn một mục. Chưa có mục thì chưa nạp dữ liệu. Điều
 - Cách lấy: nhóm tự soạn
 - Điều khoản (nguyên văn): CC0-1.0 (theo metadata hiện có trong `web/backend/data/demo.json` và `ai/data/README.md`)
 - Cách trích dẫn: Dữ liệu demo tổng hợp của nhóm, không trích dẫn như dữ liệu thực tế
-- Hạn chế: Chỉ dùng để kiểm tra code/pipeline; không dùng làm kết quả báo cáo/đánh giá
+- Hạn chế: Dữ liệu tổng hợp được phép dùng cho train, validation/test và báo cáo kỹ thuật; báo cáo phải ghi rõ nguồn synthetic và ngày tạo, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật
 - File thỏa thuận đã ký (nếu có): không có
 
 ## nhóm tự thu

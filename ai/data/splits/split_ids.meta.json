@@ -1,9 +1,25 @@
 {
   "source": "ai/data/splits/split_ids.json",
+  "frozen": true,
   "origin": "synthetic",
   "origin_counts": {
     "synthetic": 284
   },
-  "generated_at": "2026-12-20T11:59:01.659533+00:00",
-  "warning": "Kết quả chỉ để kiểm tra pipeline, không dùng làm kết quả báo cáo/đánh giá."
+  "split_origins": {
+    "train": {
+      "synthetic": 198
+    },
+    "val": {
+      "synthetic": 36
+    },
+    "test": {
+      "synthetic": 50
+    }
+  },
+  "test_origins": [
+    "synthetic"
+  ],
+  "public_without_place_id": 0,
+  "generated_at": "2026-12-27T12:06:27.099243+00:00",
+  "warning": "Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật."
 }

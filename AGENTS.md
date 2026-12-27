@@ -37,8 +37,8 @@ Website kết nối du khách và địa điểm du lịch Hà Nội. Ba vai tr�
 - Mật khẩu băm bằng bcrypt. Bí mật đặt trong `.env`, không commit; cập nhật `.env.example`.
 - Kiểm tra vai trò và quyền sở hữu ở backend, không chỉ ẩn nút trên giao diện.
 - Giao diện và thông báo lỗi bằng tiếng Việt; tên biến, bảng, API bằng tiếng Anh.
-- Không sửa tập test, không bịa dữ liệu hay chỉ số mô hình.
-- Dữ liệu: đọc `docs/ai-spec.md` mục Dữ liệu. Dữ liệu tổng hợp chỉ để chạy thử, không báo cáo kết quả từ đó. Dữ liệu có điều khoản hạn chế (VLSP, VSFC) không commit, không đưa vào dữ liệu demo, không gửi lên dịch vụ ngoài. Chưa có mục trong `ai/data/SOURCES.md` thì không nạp dữ liệu.
+- Không sửa tập test đã chốt, không bịa số liệu mô hình; được phép tạo dữ liệu tổng hợp (gồm đánh giá tự tạo) theo quy định tại `docs/ai-spec.md`, phải ghi rõ `origin=synthetic`.
+- Dữ liệu: đọc `docs/ai-spec.md` mục Dữ liệu. Dữ liệu tổng hợp (`origin=synthetic`) được phép dùng cho train, validation/test và báo cáo kỹ thuật; báo cáo phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật. Dữ liệu có điều khoản hạn chế (VLSP, VSFC) không commit, không đưa vào dữ liệu demo, không gửi lên dịch vụ ngoài. Chưa có mục trong `ai/data/SOURCES.md` thì không nạp dữ liệu.
 - Thiếu điều khoản giấy phép thì ghi `unknown` và hỏi người, không tự điền.
 - Mọi file dữ liệu, bảng số liệu và báo cáo phải ghi rõ nguồn (thật hay tổng hợp) và ngày tạo; script huấn luyện và đánh giá phải in cảnh báo rõ ràng và dừng nếu dữ liệu đầu vào là tổng hợp, trừ khi có cờ `--allow-synthetic`.
 - Không tự thêm thanh toán, chatbot, đa ngôn ngữ.

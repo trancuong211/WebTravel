@@ -140,16 +140,38 @@ def _softmax(values):
     return exp / exp.sum()
 
 
+def _phobert_runtime_device(torch):
+    cuda = getattr(torch, "cuda", None)
+    if cuda is not None and cuda.is_available():
+        return torch.device("cuda")
+    return None
+
+
+def _move_model_for_phobert(model, torch):
+    device = _phobert_runtime_device(torch)
+    if device is not None:
+        model.to(device)
+    return device
+
+
+def _move_encoded_for_phobert(encoded, device):
+    if device is None:
+        return encoded
+    return {key: value.to(device) for key, value in encoded.items()}
+
+
 def predict_tags(text: str) -> list[dict[str, Any]]:
     np = _numpy()
     transformer = _transformer_dir("AI_TAG_MODEL_DIR", "phobert_tags")
     if transformer:
         tokenizer, model, torch = _load_transformer(transformer)
+        device = _move_model_for_phobert(model, torch)
         labels = _model_labels(model.config)
         segmented = _segment_for_phobert(text)
         encoded = tokenizer(
             [segmented], truncation=True, max_length=PHOBERT_MAX_LENGTH, return_tensors="pt",
         )
+        encoded = _move_encoded_for_phobert(encoded, device)
         with torch.no_grad():
             logits = model(**encoded).logits[0]
         scores = torch.sigmoid(logits).tolist()
@@ -186,10 +208,12 @@ def predict_sentiment(text: str) -> dict[str, Any]:
     transformer = _transformer_dir("AI_SENTIMENT_MODEL_DIR", "phobert_sentiment")
     if transformer:
         tokenizer, model, torch = _load_transformer(transformer)
+        device = _move_model_for_phobert(model, torch)
         segmented = _segment_for_phobert(text)
         encoded = tokenizer(
             [segmented], truncation=True, max_length=PHOBERT_MAX_LENGTH, return_tensors="pt",
         )
+        encoded = _move_encoded_for_phobert(encoded, device)
         with torch.no_grad():
             logits = model(**encoded).logits[0]
         probabilities = torch.softmax(logits, dim=-1).tolist()

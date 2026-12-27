@@ -2,12 +2,15 @@
 """Làm sạch, khử trùng lặp và chia dữ liệu theo `docs/ai-spec.md`.
 
 - Mỗi dòng phải có nguồn (source), giấy phép (license) và origin hợp lệ.
-- Chỉ dữ liệu `team` được chia 70/15/15 (seed 42) theo địa điểm; `val`/`test`
-  chỉ chứa `team` và không có địa điểm nào nằm ở hai tập.
-- Dữ liệu `public`/`synthetic` chỉ vào `train`; review `public` được để trống
-  `place_id`.
-- Nếu đã có split team hợp lệ (có cả val và test team) thì giữ tập test/val cũ;
-  id team mới chỉ thêm vào train. ID cũ không còn hợp lệ bị lọc bỏ.
+- Chia 70/15/15 (seed 42) theo địa điểm cho một track duy nhất:
+  + Nếu có địa điểm `team`, chỉ `team` được chia; `val`/`test` chỉ chứa `team`.
+  + Nếu không có `team`, `synthetic` được chia; `val`/`test` chỉ chứa `synthetic`.
+  + `public` (và origin không thuộc track) chỉ vào `train`; review `public` được
+    để trống `place_id`. Không có địa điểm nào nằm ở hai tập.
+- Review của track đi theo tập của địa điểm; review khác track gắn `place_id`
+  của địa điểm thuộc `val`/`test` bị loại để tránh rò rỉ địa điểm vào `train`.
+- Nếu đã có split hợp lệ của track hiện tại (có cả val và test) thì giữ tập
+  test/val cũ; id mới của track chỉ thêm vào train. ID cũ không còn hợp lệ bị lọc bỏ.
 - Nếu `val` hoặc `test` rỗng thì dừng rõ ràng, không ghi split.
 - Mặc định chỉ ghi split ra thư mục tạm; cần cờ `--freeze` để ghi split chính
   thức vào `ai/data/splits/`.
@@ -140,10 +143,21 @@ def id_sort_key(value: str) -> tuple[int, object]:
     return (0, int(value)) if value.isdigit() else (1, value)
 
 
-def _locked_team_split(
-    existing_path: Path, team_ids: list[str]
+def split_track(clean_places: list[dict[str, str]]) -> tuple[str, list[str]]:
+    """Chọn track được chia val/test: `team` nếu có, nếu không thì `synthetic`."""
+    team_ids = [row["id"] for row in clean_places if row["origin"] == "team"]
+    if team_ids:
+        return "team", team_ids
+    synthetic_ids = [row["id"] for row in clean_places if row["origin"] == "synthetic"]
+    if synthetic_ids:
+        return "synthetic", synthetic_ids
+    return "", []
+
+
+def _locked_track_split(
+    existing_path: Path, eligible_ids: list[str]
 ) -> tuple[set[str], set[str], set[str]] | None:
-    """Đọc split team cũ nếu cả val và test đều có id team hợp lệ."""
+    """Đọc split cũ nếu cả val và test đều có id hợp lệ của track hiện tại."""
     if not existing_path.exists():
         return None
     try:
@@ -152,34 +166,34 @@ def _locked_team_split(
         return None
     if not isinstance(previous, dict):
         return None
-    team_set = set(team_ids)
+    eligible_set = set(eligible_ids)
     previous_test = {
         str(item) for item in previous.get("test", [])
-        if isinstance(item, (str, int)) and str(item) in team_set
+        if isinstance(item, (str, int)) and str(item) in eligible_set
     }
     previous_val = {
         str(item) for item in previous.get("val", [])
-        if isinstance(item, (str, int)) and str(item) in team_set
+        if isinstance(item, (str, int)) and str(item) in eligible_set
     } - previous_test
-    # Chỉ coi split cũ là đã có tập test/val team khi cả hai đều hợp lệ.
+    # Chỉ coi split cũ là đã có tập test/val hợp lệ khi cả hai đều không rỗng.
     if not previous_test or not previous_val:
         return None
     used = previous_test | previous_val
     previous_train = {
         str(item) for item in previous.get("train", [])
-        if isinstance(item, (str, int)) and str(item) in team_set
+        if isinstance(item, (str, int)) and str(item) in eligible_set
     } - used
     return previous_val, previous_test, previous_train
 
 
-def split_team_ids(team_ids: list[str], existing_path: Path) -> dict[str, list[str]]:
-    all_ids = sorted(set(team_ids), key=id_sort_key)
-    team_set = set(all_ids)
-    locked = _locked_team_split(existing_path, team_ids)
+def split_track_ids(eligible_ids: list[str], existing_path: Path) -> dict[str, list[str]]:
+    all_ids = sorted(set(eligible_ids), key=id_sort_key)
+    eligible_set = set(all_ids)
+    locked = _locked_track_split(existing_path, eligible_ids)
     if locked is not None:
         previous_val, previous_test, previous_train = locked
         used = previous_test | previous_val
-        train = previous_train | (team_set - used)
+        train = previous_train | (eligible_set - used)
         return {
             "train": sorted(train, key=id_sort_key),
             "val": sorted(previous_val, key=id_sort_key),
@@ -207,14 +221,17 @@ def split_places(
     clean_places: list[dict[str, str]],
     existing_path: Path,
 ) -> dict[str, list[str]]:
-    team_ids = [row["id"] for row in clean_places if row["origin"] == "team"]
-    non_team_ids = [row["id"] for row in clean_places if row["origin"] != "team"]
-    team_splits = split_team_ids(team_ids, existing_path)
-    train = set(team_splits["train"]) | set(non_team_ids)
+    track_origin, track_ids = split_track(clean_places)
+    other_ids = [
+        row["id"] for row in clean_places
+        if row["origin"] != track_origin or not track_origin
+    ]
+    track_splits = split_track_ids(track_ids, existing_path)
+    train = set(track_splits["train"]) | set(other_ids)
     return {
         "train": sorted(train, key=id_sort_key),
-        "val": sorted(team_splits["val"], key=id_sort_key),
-        "test": sorted(team_splits["test"], key=id_sort_key),
+        "val": sorted(track_splits["val"], key=id_sort_key),
+        "test": sorted(track_splits["test"], key=id_sort_key),
     }
 
 
@@ -273,8 +290,8 @@ def main() -> int:
         return 2
 
     splits_path = out_dir / "split_ids.json"
-    team_ids = [row["id"] for row in clean_places if row["origin"] == "team"]
-    locked_before = _locked_team_split(splits_path, team_ids) is not None
+    track_origin, eligible_ids = split_track(clean_places)
+    locked_before = _locked_track_split(splits_path, eligible_ids) is not None
     # Khi freeze lại: giữ nguyên các review đã nằm trong val/test trước đó; review
     # mới trỏ vào địa điểm đã khóa ở val/test không được thêm vào tập hay đưa vào train.
     previous_review_ids: dict[str, set[str]] = {"val": set(), "test": set()}
@@ -313,21 +330,22 @@ def main() -> int:
 
     if not splits["val"] or not splits["test"]:
         print(
-            "DỪNG: tập val hoặc test rỗng. Cần đủ dữ liệu origin=team để chia "
-            "70/15/15 (val và test chỉ chứa team); không ghi split."
+            "DỪNG: tập val hoặc test rỗng. Cần đủ dữ liệu origin=team (hoặc "
+            "origin=synthetic khi không có team) để chia 70/15/15; val và test "
+            "chỉ chứa origin của track được chia; không ghi split."
         )
         return 2
 
     place_by_id = {row["id"]: row for row in clean_places}
     for split_name in ("val", "test"):
-        non_team = sorted(
+        invalid_origin = sorted(
             place_id for place_id in splits[split_name]
-            if place_by_id[place_id]["origin"] != "team"
+            if place_by_id[place_id]["origin"] != track_origin
         )
-        if non_team:
+        if invalid_origin:
             print(
-                f"DỪNG: tập {split_name} chỉ được chứa origin=team; "
-                f"id không hợp lệ: {', '.join(non_team)}"
+                f"DỪNG: tập {split_name} chỉ được chứa origin={track_origin}; "
+                f"id không hợp lệ: {', '.join(invalid_origin)}"
             )
             return 2
 
@@ -337,13 +355,13 @@ def main() -> int:
         for place_id in splits[split_name]
     }
 
-    # Bảo đảm không địa điểm nào ở val/test xuất hiện trong train: review không phải
-    # team nhưng gắn place_id của địa điểm team thuộc val/test phải bị loại thay vì
+    # Bảo đảm không địa điểm nào ở val/test xuất hiện trong train: review khác
+    # track nhưng gắn place_id của địa điểm thuộc val/test phải bị loại thay vì
     # đẩy vào train (tránh rò rỉ địa điểm giữa các tập).
     filtered_reviews: list[dict[str, str]] = []
     for row in clean_reviews:
         target_split = place_split.get(row["place_id"]) if row["place_id"] else None
-        if row["origin"] != "team" and row["place_id"] and target_split in ("val", "test"):
+        if row["origin"] != track_origin and row["place_id"] and target_split in ("val", "test"):
             issues.append(
                 f"reviews.csv id {row['id']}: origin={row['origin']} gắn place_id "
                 f"{row['place_id']} thuộc tập {target_split}; loại để tránh rò rỉ địa điểm"
@@ -364,8 +382,8 @@ def main() -> int:
     clean_reviews = filtered_reviews
 
     def review_split(review: dict[str, str]) -> str:
-        # Dữ liệu không phải team (kể cả public thiếu place_id) chỉ vào train.
-        if review["origin"] != "team" or not review["place_id"]:
+        # Dữ liệu khác track (kể cả public thiếu place_id) chỉ vào train.
+        if review["origin"] != track_origin or not review["place_id"]:
             return "train"
         return place_split[review["place_id"]]
 
@@ -374,8 +392,10 @@ def main() -> int:
         for split_name in ("train", "val", "test")
     }
     for split_name in ("val", "test"):
-        if any(row["origin"] != "team" for row in reviews_by_split[split_name]):
-            print(f"DỪNG: tập {split_name} có đánh giá không phải origin=team.")
+        if any(row["origin"] != track_origin for row in reviews_by_split[split_name]):
+            print(
+                f"DỪNG: tập {split_name} có đánh giá không phải origin={track_origin}."
+            )
             return 2
 
     out_dir.mkdir(parents=True, exist_ok=True)

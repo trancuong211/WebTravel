@@ -1,33 +1,32 @@
 # Phân tích lỗi mô hình phân loại
 
-> **Nguồn dữ liệu:** `origin=synthetic` — dữ liệu tổng hợp.
-> **Ngày tạo:** 2026-12-19 (UTC).
-> **Cảnh báo:** Kết quả chỉ để kiểm tra pipeline, không dùng làm kết quả báo cáo/đánh giá.
+Nguồn số liệu: `ai/reports/metrics.json` (sinh lúc 2026-12-27T12:19:36.328583+00:00).
 
-Nguồn số liệu: `ai/reports/metrics.json` (sinh lúc 2026-12-19 14:00 UTC).
+Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00
 
-> **Cảnh báo về dữ liệu:** Bộ dữ liệu hiện tại là **dữ liệu tổng hợp do nhóm tự soạn** (`source=seed-demo:*`, `license=CC0-1.0`, `annotator=synthetic-demo`), chưa được hai người gán nhãn độc lập và chưa đạt kiểm định Cohen's kappa. Vì vậy mọi chỉ số dưới đây chỉ để kiểm chứng quy trình, **không đại diện cho dữ liệu du lịch thực tế** và không được trích như kết quả nghiên cứu.
+> **Cảnh báo về dữ liệu:** Bộ dữ liệu hiện tại là **dữ liệu tổng hợp do nhóm tự soạn** (`source=seed-demo:*`, `license=CC0-1.0`, `annotator=synthetic-demo`), chưa được hai người gán nhãn độc lập và chưa đạt kiểm định Cohen's kappa. Vì vậy mọi chỉ số dưới đây chỉ dùng cho train, validation/test và báo cáo kỹ thuật, **không đại diện cho dữ liệu du lịch thực tế** và không được trình bày như kết quả chính thức trên người dùng thật.
+
+> **Nguồn dữ liệu:** `origin=synthetic`.
+> **Ngày tạo:** 2026-12-27T12:19:36.328583+00:00.
+> **Cảnh báo:** Kết quả từ dữ liệu tổng hợp chỉ dùng cho train, validation/test và báo cáo kỹ thuật; phải ghi rõ nguồn synthetic, không được trình bày như dữ liệu người dùng thật hay kết quả chính thức trên người dùng thật.
 
 - Tập test: 42 đánh giá / 8 địa điểm; train 168 đánh giá / 30 địa điểm; val 30 đánh giá / 6 địa điểm.
 - 3 seed: 42, 43, 44; báo cáo trung bình ± độ lệch chuẩn (ddof=0).
-- Trạng thái PhoBERT: `unavailable` — Không tải được vinai/phobert-base: You are trying to access a gated repo.
+- Trạng thái PhoBERT: `trained` — đã chạy
 
 ## Tóm tắt chỉ số
 
-## 1. Cảm xúc
+### 1. Cảm xúc
 
 | Mô hình | Macro-F1 | Accuracy | F1 positive | F1 neutral | F1 negative | Thời gian (ms/câu) |
 |---|---|---|---|---|---|---|
-| TF-IDF + Logistic Regression | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.227 ± 0.090 |
-| TF-IDF + Linear SVM | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.206 ± 0.076 |
+| TF-IDF + Logistic Regression | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.609 ± 0.138 |
+| TF-IDF + Linear SVM | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 0.676 ± 0.011 |
+| PhoBERT (vinai/phobert-base) | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.000 ± 0.000 | 1.094 ± 0.048 |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
-
-
-> PhoBERT cảm xúc: **chưa có số liệu** (unavailable: Không tải được vinai/phobert-base: You are trying to access a gated repo.).
-
-### Ma trận nhầm lẫn (seed 42, hàng = nhãn đúng, cột = dự đoán)
+#### Ma trận nhầm lẫn (seed 42, hàng = nhãn đúng, cột = dự đoán)
 
 **TF-IDF + Logistic Regression**
 
@@ -37,8 +36,7 @@ Nguồn số liệu: `ai/reports/metrics.json` (sinh lúc 2026-12-19 14:00 UTC).
 | neutral | 0 | 7 | 0 |
 | positive | 0 | 0 | 28 |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
-
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 **TF-IDF + Linear SVM**
 
@@ -48,43 +46,49 @@ Nguồn số liệu: `ai/reports/metrics.json` (sinh lúc 2026-12-19 14:00 UTC).
 | neutral | 0 | 7 | 0 |
 | positive | 0 | 0 | 28 |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
+**PhoBERT (vinai/phobert-base)**
 
-## 2. Thẻ đa nhãn (15 thẻ)
+| Thực \ Dự đoán | negative | neutral | positive |
+|---|---|---|---|
+| negative | 7 | 0 | 0 |
+| neutral | 0 | 7 | 0 |
+| positive | 0 | 0 | 28 |
+
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
+
+### 2. Thẻ đa nhãn
 
 | Mô hình | Macro-F1 | Micro-F1 | Micro Precision | Micro Recall | Exact match | Thời gian (ms/địa điểm) |
 |---|---|---|---|---|---|---|
-| TF-IDF + Logistic Regression (OvR) | 0.348 ± 0.000 | 0.621 ± 0.000 | 0.562 ± 0.000 | 0.692 ± 0.000 | 0.125 ± 0.000 | 0.743 ± 0.219 |
-| TF-IDF + Linear SVM (OvR) | 0.325 ± 0.000 | 0.571 ± 0.000 | 0.486 ± 0.000 | 0.692 ± 0.000 | 0.000 ± 0.000 | 0.654 ± 0.183 |
+| TF-IDF + Logistic Regression (OvR) | 0.348 ± 0.000 | 0.621 ± 0.000 | 0.562 ± 0.000 | 0.692 ± 0.000 | 0.125 ± 0.000 | 2.251 ± 0.498 |
+| TF-IDF + Linear SVM (OvR) | 0.325 ± 0.000 | 0.571 ± 0.000 | 0.486 ± 0.000 | 0.692 ± 0.000 | 0.000 ± 0.000 | 2.521 ± 0.267 |
+| PhoBERT (vinai/phobert-base, multi-label) | 0.224 ± 0.014 | 0.378 ± 0.026 | 0.267 ± 0.027 | 0.654 ± 0.031 | 0.000 ± 0.000 | 9.369 ± 0.218 |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
+#### F1 từng thẻ (seed 42)
 
-> PhoBERT thẻ: **chưa có số liệu** (unavailable).
+| Thẻ | TF-IDF + Logistic Regression (OvR) F1 | TF-IDF + Linear SVM (OvR) F1 | PhoBERT (vinai/phobert-base, multi-label) F1 | Số mẫu test |
+|---|---|---|---|---|
+| am-thuc | 0.000 | 0.000 | 0.000 | 0 |
+| bao-tang | 0.667 | 0.667 | 0.000 | 2 |
+| ca-phe | 0.000 | 0.000 | 0.222 | 1 |
+| check-in | 0.333 | 0.333 | 0.222 | 1 |
+| di-tich | 1.000 | 1.000 | 0.545 | 3 |
+| gia-dinh | 1.000 | 1.000 | 0.444 | 2 |
+| kien-truc | 0.667 | 0.667 | 0.667 | 4 |
+| lang-nghe | 0.000 | 0.000 | 0.000 | 1 |
+| mua-sam | 0.000 | 0.000 | 0.000 | 0 |
+| nghe-thuat | 0.000 | 0.000 | 0.000 | 0 |
+| ngoai-troi | 0.800 | 0.667 | 0.545 | 4 |
+| pho-co | 0.000 | 0.000 | 0.222 | 1 |
+| tam-linh | 0.750 | 0.545 | 0.545 | 3 |
+| thien-nhien | 0.000 | 0.000 | 0.000 | 4 |
+| ve-dem | 0.000 | 0.000 | 0.000 | 0 |
 
-### F1 từng thẻ (seed 42)
-
-| Thẻ | TF-IDF + Logistic Regression (OvR) F1 | TF-IDF + Linear SVM (OvR) F1 | Số mẫu test |
-|---|---|---|---|
-| am-thuc | 0.000 | 0.000 | 0 |
-| bao-tang | 0.667 | 0.667 | 2 |
-| ca-phe | 0.000 | 0.000 | 1 |
-| check-in | 0.333 | 0.333 | 1 |
-| di-tich | 1.000 | 1.000 | 3 |
-| gia-dinh | 1.000 | 1.000 | 2 |
-| kien-truc | 0.667 | 0.667 | 4 |
-| lang-nghe | 0.000 | 0.000 | 1 |
-| mua-sam | 0.000 | 0.000 | 0 |
-| nghe-thuat | 0.000 | 0.000 | 0 |
-| ngoai-troi | 0.800 | 0.667 | 4 |
-| pho-co | 0.000 | 0.000 | 1 |
-| tam-linh | 0.750 | 0.545 | 3 |
-| thien-nhien | 0.000 | 0.000 | 4 |
-| ve-dem | 0.000 | 0.000 | 0 |
-
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
-
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 
 ## 1. Nhóm lỗi cảm xúc kèm số lượng và ví dụ
@@ -103,8 +107,7 @@ Tổng số câu sai trên tập test: **0 / 42**.
 | tiếng lóng | 0 | — |
 | khác | 0 | — |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
-
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 ### TF-IDF + Linear SVM
 
@@ -120,8 +123,23 @@ Tổng số câu sai trên tập test: **0 / 42**.
 | tiếng lóng | 0 | — |
 | khác | 0 | — |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
+### PhoBERT (vinai/phobert-base)
+
+Tổng số câu sai trên tập test: **0 / 42**.
+
+| Nhóm lỗi | Số câu | Ví dụ |
+|---|---|---|
+| phủ định | 0 | — |
+| mỉa mai | 0 | — |
+| vừa khen vừa chê | 0 | — |
+| câu ngắn | 0 | — |
+| không dấu | 0 | — |
+| tiếng lóng | 0 | — |
+| khác | 0 | — |
+
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 * Lưu ý về nhóm lỗi: chỉ có 42 câu trong tập test. Yêu cầu 50–100 câu sai chỉ có thể đáp ứng khi bộ dữ liệu thật đủ lớn; ở dữ liệu tổng hợp này số câu sai ít hơn và không được bịa thêm để đủ chỉ tiêu. Các nhóm không xuất hiện được ghi 0.
 
@@ -136,51 +154,9 @@ Tổng số câu sai trên tập test: **0 / 42**.
 | Độ dài | dài (>20 từ) | 37 / 37 | 1.000 |
 | Dấu | có dấu | 42 / 42 | 1.000 |
 | Dấu | không dấu | 0 / 0 | — |
-| Nguồn | seed-demo:review:7 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:8 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:9 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:10 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:11 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:12 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:37 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:38 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:39 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:40 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:41 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:42 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:43 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:44 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:45 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:46 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:47 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:48 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:49 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:50 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:51 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:52 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:53 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:54 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:85 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:86 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:87 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:88 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:89 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:90 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:91 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:92 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:93 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:94 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:95 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:96 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:103 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:104 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:105 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:106 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:107 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:108 | 1 / 1 | 1.000 |
+| Nguồn | seed-demo (nhóm tự soạn) | 42 / 42 | 1.000 |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
-
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 **TF-IDF + Linear SVM**
 
@@ -191,60 +167,34 @@ Tổng số câu sai trên tập test: **0 / 42**.
 | Độ dài | dài (>20 từ) | 37 / 37 | 1.000 |
 | Dấu | có dấu | 42 / 42 | 1.000 |
 | Dấu | không dấu | 0 / 0 | — |
-| Nguồn | seed-demo:review:7 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:8 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:9 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:10 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:11 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:12 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:37 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:38 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:39 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:40 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:41 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:42 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:43 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:44 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:45 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:46 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:47 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:48 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:49 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:50 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:51 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:52 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:53 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:54 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:85 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:86 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:87 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:88 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:89 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:90 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:91 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:92 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:93 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:94 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:95 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:96 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:103 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:104 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:105 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:106 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:107 | 1 / 1 | 1.000 |
-| Nguồn | seed-demo:review:108 | 1 / 1 | 1.000 |
+| Nguồn | seed-demo (nhóm tự soạn) | 42 / 42 | 1.000 |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
+**PhoBERT (vinai/phobert-base)**
+
+| Chiều | Nhóm | Đúng / Tổng | Accuracy |
+|---|---|---|---|
+| Độ dài | ngắn (<=8 từ) | 0 / 0 | — |
+| Độ dài | trung bình (9-20 từ) | 5 / 5 | 1.000 |
+| Độ dài | dài (>20 từ) | 37 / 37 | 1.000 |
+| Dấu | có dấu | 42 / 42 | 1.000 |
+| Dấu | không dấu | 0 / 0 | — |
+| Nguồn | seed-demo (nhóm tự soạn) | 42 / 42 | 1.000 |
+
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 ### Cặp nhãn cảm xúc hay nhầm (seed 42)
 
 - **TF-IDF + Logistic Regression**: không có
 - **TF-IDF + Linear SVM**: không có
+- **PhoBERT (vinai/phobert-base)**: không có
 
 ### PhoBERT so với mô hình cơ sở (seed 42)
 
-PhoBERT chưa được huấn luyện trong môi trường hiện tại vì Không tải được vinai/phobert-base: You are trying to access a gated repo.. Do đó chưa có danh sách câu mô hình cơ sở đúng mà PhoBERT sai. Script đã có nhánh `try_phobert` và sẽ tự động điền mục này khi có quyền truy cập repo (xem README).
+Danh sách câu cần đối chiếu lại nhãn được so sánh tự động giữa PhoBERT và mô hình cơ sở:
+
+- Xem `error_analysis` trong `ai/reports/metrics.json` để lấy danh sách id câu.
 
 ### Câu cả hai mô hình cơ sở cùng sai (cần người đối chiếu lại nhãn)
 
@@ -271,8 +221,7 @@ Không có câu nào cả LR và SVM cùng sai trên tập test.
 | thien-nhien | pho-co | 1 |
 | thien-nhien | tam-linh | 1 |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
-
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 | Thẻ | Ngưỡng | F1 trên val (chỉnh) | F1 test | Số mẫu dương test | Ghi chú |
 |---|---|---|---|---|---|
@@ -292,8 +241,7 @@ Không có câu nào cả LR và SVM cùng sai trên tập test.
 | thien-nhien | 0.50 | — | 0.000 | 4 | không có mẫu dương trong val |
 | ve-dem | 0.50 | — | 0.000 | 0 | không có mẫu dương trong val |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
-
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 ### TF-IDF + Linear SVM (OvR)
 
@@ -314,8 +262,7 @@ Không có câu nào cả LR và SVM cùng sai trên tập test.
 | ca-phe | pho-co | 1 |
 | ca-phe | tam-linh | 1 |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
-
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 | Thẻ | Ngưỡng | F1 trên val (chỉnh) | F1 test | Số mẫu dương test | Ghi chú |
 |---|---|---|---|---|---|
@@ -335,13 +282,13 @@ Không có câu nào cả LR và SVM cùng sai trên tập test.
 | thien-nhien | 0.50 | — | 0.000 | 4 | không có mẫu dương trong val |
 | ve-dem | 0.50 | — | 0.000 | 0 | không có mẫu dương trong val |
 
-*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-19T14:00:36.278366+00:00*
-
+*Nguồn dữ liệu: origin=synthetic | Ngày tạo: 2026-12-27T12:19:36.328583+00:00*
 
 ## 3. Mô hình không làm được gì / hạn chế
 
 - **Chưa có PhoBERT thật trong báo cáo này:** repo `vinai/phobert-base` trên Hugging Face đang gated; cần tài khoản được cấp quyền (hoặc token) mới tải được. Script đã hỗ trợ sẵn nhánh huấn luyện PhoBERT và tự chuyển sang báo cáo `unavailable` nếu không tải được, không bịa số liệu.
 - **Không học được kiến thức thực tế về du lịch Hà Nội:** 30 địa điểm / 168 đánh giá train đều là dữ liệu tổng hợp theo mẫu câu; mô hình chỉ phản ánh quy luật của mẫu câu đó.
+- **Điểm cảm xúc 1,000 không có giá trị thực tế:** các mẫu câu tổng hợp dùng chung cụm từ giữa train và test (rò rỉ mẫu câu), nên TF-IDF đạt hoàn hảo trên tập test tổng hợp; không được suy ra chất lượng trên đánh giá thật. Khi có dữ liệu thật, cần đánh giá lại.
 - **Nhóm lỗi hiếm chưa đủ mẫu:** không có câu mỉa mai, tiếng lóng, câu không dấu trong tập test; các nhóm phủ định/vừa khen vừa chê có rất ít mẫu. Vì vậy chưa thể kết luận mô hình xử lý tốt các hiện tượng này.
 - **Thẻ mới do admin thêm không được dự đoán:** từ vựng/thẻ của mô hình cố định theo tập train; admin thêm thẻ mới phải tự chọn tay (ghi trong docs/decisions.md #11).
 - **Thẻ hiếm / mất cân bằng:** nhiều thẻ chỉ có 1–3 địa điểm dương trong train/test, F1 từng thẻ dao động mạnh và dễ bằng 0 nếu thẻ không xuất hiện trong train.

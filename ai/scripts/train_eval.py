@@ -5,6 +5,9 @@ Một lệnh:
     python ai/scripts/train_eval.py
 
 - Chạy lại prepare_data.py để bảo đảm chia tập 70/15/15 (seed 42) không đổi test.
+  Dữ liệu tổng hợp được phép dùng cho train/validation/test và báo cáo kỹ thuật khi
+  có `--allow-synthetic`; luôn ghi rõ origin/ngày tạo, không trình bày như dữ liệu
+  người dùng thật hay kết quả chính thức trên người dùng thật.
 - Mặc định chỉ ghi split ra thư mục tạm; cần `--freeze` để ghi split chính thức.
   Khi đã có split chính thức (đã freeze), script đọc đúng split đó và không ghi đè.
 - Mô hình cơ sở: TF-IDF + Logistic Regression và TF-IDF + Linear SVM.
@@ -53,6 +56,8 @@ SEEDS = [42, 43, 44]
 SENTIMENT_LABELS = ["negative", "neutral", "positive"]
 PHOBERT_NAME = os.getenv("PHOBERT_MODEL", "vinai/phobert-base")
 PHOBERT_MAX_LENGTH = phobert_text.PHOBERT_MAX_LENGTH
+# Giữ batch nhỏ cho GPU 6GB; không tự giảm khi hết bộ nhớ.
+PHOBERT_BATCH_SIZE = 8
 
 
 def setup_stdout() -> None:
@@ -93,7 +98,12 @@ def build_artifact_metadata(
 
 def dataset_note_for(origin: str) -> str:
     if origin in ("synthetic", "mixed"):
-        return "Dữ liệu demo tổng hợp (seed-demo:*, synthetic-demo), không phải dữ liệu người dùng thật."
+        return (
+            f"{provenance.dataset_label(origin)} "
+            "(seed-demo:*, synthetic-demo); chỉ dùng cho train, validation/test và "
+            "báo cáo kỹ thuật, không phải dữ liệu người dùng thật và không được "
+            "trình bày như kết quả chính thức trên người dùng thật."
+        )
     return f"{provenance.dataset_label(origin)}; kết quả chỉ tính trên dữ liệu nhóm tự thu."
 
 
@@ -132,6 +142,22 @@ def set_seed(seed: int) -> None:
     np.random.seed(seed)
 
 
+def phobert_device(torch) -> Any:
+    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+
+def seed_phobert(torch, seed: int) -> None:
+    set_seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed(seed)
+        torch.cuda.manual_seed_all(seed)
+
+
+def move_batch_to_device(batch: dict[str, Any], device: Any) -> dict[str, Any]:
+    return {key: value.to(device) for key, value in batch.items()}
+
+
 def strip_diacritics(text: str) -> str:
     text = text.replace("đ", "d").replace("Đ", "D")
     normalized = unicodedata.normalize("NFD", text)
@@ -148,7 +174,7 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 
 
 def official_split_ready(splits_dir: Path | None = None) -> bool:
-    """Chi coi la split chinh thuc khi da duoc ghi bang --freeze va val/test toan team."""
+    """Chỉ coi là split chính thức khi đã --freeze và val/test cùng toàn team hoặc toàn synthetic."""
     base = splits_dir if splits_dir is not None else SPLITS_DIR
     ids_path = base / "split_ids.json"
     meta_path = base / "split_ids.meta.json"
@@ -171,12 +197,23 @@ def official_split_ready(splits_dir: Path | None = None) -> bool:
         if not (base / f"reviews_{split}.csv").exists():
             return False
     try:
+        track_origin: str | None = None
         for split in ("val", "test"):
             place_rows = read_csv(base / f"places_{split}.csv")
             review_rows = read_csv(base / f"reviews_{split}.csv")
-            if not place_rows or any(row.get("origin") != "team" for row in place_rows):
+            if not place_rows:
                 return False
-            if any(row.get("origin") != "team" for row in review_rows):
+            place_origins = {row.get("origin") for row in place_rows}
+            if len(place_origins) != 1:
+                return False
+            split_origin = next(iter(place_origins))
+            if split_origin not in ("team", "synthetic"):
+                return False
+            if any(row.get("origin") != split_origin for row in review_rows):
+                return False
+            if track_origin is None:
+                track_origin = split_origin
+            elif track_origin != split_origin:
                 return False
     except (OSError, csv.Error):
         return False
@@ -549,16 +586,68 @@ def phobert_segment(texts: list[str]) -> list[str]:
     return phobert_text.segment_texts(texts)
 
 
+def load_phobert_sequence_model(num_labels: int) -> Any:
+    """Tải PhoBERT, có fallback cho checkpoint .bin dạng pickle cũ của vinai/phobert-base."""
+    from transformers import AutoModelForSequenceClassification
+
+    try:
+        return AutoModelForSequenceClassification.from_pretrained(
+            PHOBERT_NAME, num_labels=num_labels
+        )
+    except Exception as exc:
+        message = str(exc)
+        legacy_checkpoint = (
+            "weights_only=True" in message and "not in the zipfile format" in message
+        )
+        if not legacy_checkpoint:
+            raise
+
+    # transformers 5.x không truyền weights_only=False khi nạp checkpoint .bin cũ.
+    # Đây là trọng số chính thức từ repo gated vinai/phobert-base nên nạp thủ công
+    # bằng torch.load(weights_only=False), sau đó kiểm tra khóa bất thường.
+    import torch
+    from huggingface_hub import hf_hub_download
+    from transformers import AutoConfig
+
+    model_path = Path(PHOBERT_NAME)
+    if model_path.is_dir():
+        checkpoint_path = model_path / "pytorch_model.bin"
+    else:
+        checkpoint_path = Path(hf_hub_download(PHOBERT_NAME, "pytorch_model.bin"))
+    state_dict = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
+    config = AutoConfig.from_pretrained(PHOBERT_NAME, num_labels=num_labels)
+    model = AutoModelForSequenceClassification.from_config(config)
+    incompatible = model.load_state_dict(state_dict, strict=False)
+
+    allowed_missing = ("classifier.",)
+    allowed_unexpected = ("lm_head.", "roberta.pooler.", "bert.pooler.")
+    bad_missing = [
+        key for key in incompatible.missing_keys
+        if not key.startswith(allowed_missing)
+    ]
+    bad_unexpected = [
+        key for key in incompatible.unexpected_keys
+        if key != "roberta.embeddings.position_ids"
+        and not key.startswith(allowed_unexpected)
+    ]
+    if bad_missing or bad_unexpected:
+        raise RuntimeError(
+            "Không khớp trọng số PhoBERT: "
+            f"thiếu={bad_missing}, thừa={bad_unexpected}"
+        )
+    return model
+
+
 def phobert_train_sentiment(data: dict[str, Any], seed: int) -> dict[str, Any]:
     import torch
     from torch.utils.data import DataLoader, TensorDataset
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    from transformers import AutoTokenizer
 
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
+    device = phobert_device(torch)
+    seed_phobert(torch, seed)
     tokenizer = AutoTokenizer.from_pretrained(PHOBERT_NAME)
-    model = AutoModelForSequenceClassification.from_pretrained(PHOBERT_NAME, num_labels=3)
+    model = load_phobert_sequence_model(3)
+    model.to(device)
     label_to_index = {label: index for index, label in enumerate(SENTIMENT_LABELS)}
     model.config.id2label = {index: label for index, label in enumerate(SENTIMENT_LABELS)}
     model.config.label2id = label_to_index
@@ -574,11 +663,15 @@ def phobert_train_sentiment(data: dict[str, Any], seed: int) -> dict[str, Any]:
         torch.tensor(train_labels, dtype=torch.long),
     )
     generator = torch.Generator().manual_seed(seed)
-    loader = DataLoader(dataset, batch_size=8, shuffle=True, generator=generator)
+    loader = DataLoader(dataset, batch_size=PHOBERT_BATCH_SIZE, shuffle=True, generator=generator)
     optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5, weight_decay=0.01)
     model.train()
     for _ in range(3):
         for input_ids, attention_mask, labels in loader:
+            # Không bắt OOM để tự đổi batch size/cấu hình.
+            input_ids = input_ids.to(device)
+            attention_mask = attention_mask.to(device)
+            labels = labels.to(device)
             optimizer.zero_grad()
             outputs = model(input_ids=input_ids, attention_mask=attention_mask, labels=labels)
             outputs.loss.backward()
@@ -591,6 +684,7 @@ def phobert_train_sentiment(data: dict[str, Any], seed: int) -> dict[str, Any]:
         encoded_test = tokenizer(
             segmented, padding=True, truncation=True, max_length=PHOBERT_MAX_LENGTH, return_tensors="pt",
         )
+        encoded_test = move_batch_to_device(encoded_test, device)
         started = time.perf_counter()
         with torch.no_grad():
             logits = model(**encoded_test).logits
@@ -618,17 +712,17 @@ def phobert_train_sentiment(data: dict[str, Any], seed: int) -> dict[str, Any]:
 def phobert_train_tags(data: dict[str, Any], seed: int) -> dict[str, Any]:
     import torch
     from torch.utils.data import DataLoader, TensorDataset
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer
+    from transformers import AutoTokenizer
 
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
+    device = phobert_device(torch)
+    seed_phobert(torch, seed)
     labels = sorted({
         tag for row in data["places_train"] for tag in split_tags(row["tags"])
     })
     num_labels = len(labels)
     tokenizer = AutoTokenizer.from_pretrained(PHOBERT_NAME)
-    model = AutoModelForSequenceClassification.from_pretrained(PHOBERT_NAME, num_labels=num_labels)
+    model = load_phobert_sequence_model(num_labels)
+    model.to(device)
     model.config.id2label = {index: label for index, label in enumerate(labels)}
     model.config.label2id = {label: index for index, label in enumerate(labels)}
 
@@ -652,12 +746,16 @@ def phobert_train_tags(data: dict[str, Any], seed: int) -> dict[str, Any]:
         torch.tensor(train_y, dtype=torch.float32),
     )
     generator = torch.Generator().manual_seed(seed)
-    loader = DataLoader(dataset, batch_size=8, shuffle=True, generator=generator)
+    loader = DataLoader(dataset, batch_size=PHOBERT_BATCH_SIZE, shuffle=True, generator=generator)
     optimizer = torch.optim.AdamW(model.parameters(), lr=2e-5, weight_decay=0.01)
     loss_fn = torch.nn.BCEWithLogitsLoss()
     model.train()
     for _ in range(5):
         for input_ids, attention_mask, targets in loader:
+            # Không bắt OOM để tự đổi batch size/cấu hình.
+            input_ids = input_ids.to(device)
+            attention_mask = attention_mask.to(device)
+            targets = targets.to(device)
             optimizer.zero_grad()
             logits = model(input_ids=input_ids, attention_mask=attention_mask).logits
             loss = loss_fn(logits, targets)
@@ -668,9 +766,10 @@ def phobert_train_tags(data: dict[str, Any], seed: int) -> dict[str, Any]:
 
     def scores_for(rows: list[dict[str, str]]) -> np.ndarray:
         encoded = encode_rows(rows)
+        encoded = move_batch_to_device(encoded, device)
         with torch.no_grad():
             logits = model(**encoded).logits
-        return sigmoid(logits.numpy())
+        return sigmoid(logits.cpu().numpy())
 
     val_scores = scores_for(val_rows)
     thresholds, threshold_details = tune_thresholds(val_y, val_scores)
@@ -692,7 +791,7 @@ def phobert_train_tags(data: dict[str, Any], seed: int) -> dict[str, Any]:
         "latency_ms_per_sample": float(np.median(latencies)),
         "thresholds": thresholds,
         "threshold_details": threshold_details,
-        "predictions": test_pred,
+        "predictions": test_pred.tolist(),
         "model": model,
         "tokenizer": tokenizer,
     }
@@ -1044,9 +1143,9 @@ def build_error_analysis_markdown(summary: dict[str, Any], error_report: dict[st
         lines.append(
             "> **Cảnh báo về dữ liệu:** Bộ dữ liệu hiện tại là **dữ liệu tổng hợp do nhóm tự soạn** "
             "(`source=seed-demo:*`, `license=CC0-1.0`, `annotator=synthetic-demo`), chưa được hai người "
-            "gán nhãn độc lập và chưa đạt kiểm định Cohen's kappa. Vì vậy mọi chỉ số dưới đây chỉ để "
-            "kiểm chứng quy trình, **không đại diện cho dữ liệu du lịch thực tế** và không được trích "
-            "như kết quả nghiên cứu."
+            "gán nhãn độc lập và chưa đạt kiểm định Cohen's kappa. Vì vậy mọi chỉ số dưới đây chỉ dùng "
+            "cho train, validation/test và báo cáo kỹ thuật, **không đại diện cho dữ liệu du lịch "
+            "thực tế** và không được trình bày như kết quả chính thức trên người dùng thật."
         )
     else:
         lines.append(
@@ -1472,8 +1571,9 @@ def main() -> int:
         temp_dir = None
     if not data["places_val"] or not data["places_test"] or not data["reviews_test"]:
         print(
-            "DỪNG: tập val hoặc test rỗng (val/test chỉ chứa origin=team). "
-            "Cần chạy prepare_data.py trên dữ liệu team trước khi huấn luyện."
+            "DỪNG: tập val hoặc test rỗng (val/test chỉ chứa origin=team, hoặc "
+            "origin=synthetic khi không có dữ liệu team). Cần chạy prepare_data.py "
+            "trên dữ liệu team/synthetic hợp lệ trước khi huấn luyện."
         )
         return 2
     use_official_split = use_official_split and splits_dir == SPLITS_DIR
